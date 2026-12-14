@@ -1,256 +1,860 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111329">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Mouse List | Geometry Dash</title>
 <style>
-:root{--bg:#0b0e1d;--panel:#151a32;--panel2:#1d2442;--line:#343d64;--text:#f4f5ff;--muted:#aab2d1;--purple:#9b8cff;--cyan:#62e6dc;--green:#68dfac;--red:#ff8297}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#413576 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:35px 18px 22px;text-align:center}.brand{display:inline-flex;gap:9px;align-items:center;color:#d9d4ff;font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#332b62;border:1px solid #6c5cc0;font-size:20px}
-h1{font-size:clamp(39px,8vw,68px);line-height:1.02;letter-spacing:-.06em;margin:15px 0 9px}h1 span{color:var(--purple)}.intro{max-width:680px;margin:auto;color:var(--muted)}
-main{max-width:1040px;margin:auto;padding:0 18px 55px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0 18px}.status{font-size:13px;color:var(--muted)}.account-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);font-weight:750;cursor:pointer}button:hover{border-color:var(--purple);filter:brightness(1.12)}button.primary{background:linear-gradient(100deg,#8b78ff,#6d91ff);border:0;color:white}button.small{font-size:12px;padding:7px 10px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 15px}.tab.active{background:#393064;border-color:#8776eb}
-.panel{background:linear-gradient(145deg,#191e38,#13182c);border:1px solid var(--line);border-radius:18px;padding:clamp(17px,4vw,27px)}.panel h2{margin:0 0 4px;font-size:23px}.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}label{font-size:13px;font-weight:750;color:#e5e8fb}input,select,textarea{width:100%;border:1px solid #3a4365;background:#0e1326;color:white;border-radius:10px;padding:12px 13px;font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #9b8cff55;border-color:var(--purple)}input::placeholder{color:#7d86a6}.hint{font-size:12px;color:var(--muted)}
-fieldset{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:17px 0 0}legend{padding:0 6px;font-size:13px;font-weight:850;color:#ded9ff}.choice{display:flex;align-items:flex-start;gap:9px;margin:9px 0;font-size:13px;color:#d6dbef}.choice input,.check input{width:auto;margin:3px 0 0;accent-color:var(--purple)}
-.check{display:flex;align-items:flex-start;gap:9px;color:#d3d9ef;font-size:13px;margin:15px 0}.submit{margin-top:17px}.message{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:13px}.ok{background:#15302d;border:1px solid #39796d;color:#d7fff3}.err{background:#351c29;border:1px solid #88475b;color:#ffe1e8}.hidden{display:none!important}
-.notice{margin:18px 0;padding:13px 15px;background:#191e37;border:1px solid #3b4268;border-radius:13px;color:#cbd1ed;font-size:13px}.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:17px 0 28px}.rule{background:#171d33;border:1px solid var(--line);border-radius:13px;padding:14px}.rule b{display:block;margin-bottom:4px}.rule p{margin:0;color:var(--muted);font-size:13px}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:27px 0 12px}.sectionhead h2{font-size:21px;margin:0}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:11px}.entry{background:#171d33;border:1px solid var(--line);border-radius:13px;padding:14px;overflow-wrap:anywhere}.entry h3{margin:0 0 5px;font-size:17px}.entry p{margin:3px 0;color:var(--muted);font-size:12px}.entry a{color:#bcb2ff}.empty{padding:22px;text-align:center;border:1px dashed #465071;border-radius:13px;color:var(--muted);grid-column:1/-1}
-.authbox{max-width:460px;margin:0 auto}.authbox .grid{grid-template-columns:1fr}.profilepill{font-size:13px;color:#d7d1ff;background:#262247;border:1px solid #51458d;padding:8px 11px;border-radius:99px}
-footer{text-align:center;color:#7883a5;padding:20px;font-size:12px}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 25px}
-.stat-card{background:#171d33;border:1px solid var(--line);border-radius:13px;padding:16px}
-.stat-card strong{display:block;font-size:28px;line-height:1.2;color:#d9d4ff}.stat-card span{font-size:12px;color:var(--muted)}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
-.leader-table{width:100%;border-collapse:collapse;min-width:520px;background:#171d33}
-.leader-table th,.leader-table td{text-align:left;padding:12px 14px;border-bottom:1px solid #303858;font-size:13px}
-.leader-table th{color:#d9d4ff;background:#202644}.leader-table td{color:#dce1f5}
-.leader-table tr:last-child td{border-bottom:0}.settings-panel{max-width:520px}
-@media(max-width:620px){.grid,.rules{grid-template-columns:1fr}.full{grid-column:auto}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px 8px}}
+:root {
+ --bg:#0b0e1d;
+ --panel:#151a32;
+ --panel2:#1d2442;
+ --line:#343d64;
+ --text:#f4f5ff;
+ --muted:#aab2d1;
+ --purple:#9b8cff;
+ --green:#68dfac;
+ --red:#ff8297;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at 50% -18%,#413576 0,transparent 55%),var(--bg);
+ color:var(--text);
+ font:15px/1.55 system-ui,sans-serif;
+}
+header{text-align:center;padding:35px 18px 22px}
+h1{font-size:clamp(39px,8vw,68px);margin:15px 0}
+h1 span{color:var(--purple)}
+.intro{color:var(--muted)}
+main{max-width:1040px;margin:auto;padding:18px}
+button{
+ border:1px solid var(--line);
+ border-radius:10px;
+ padding:10px 14px;
+ background:var(--panel2);
+ color:white;
+ font-weight:750;
+ cursor:pointer;
+}
+button:hover{border-color:var(--purple)}
+.primary{background:#8170ed;border:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab.active{background:#393064;border-color:var(--purple)}
+.panel,.entry,.rule,.stat-card{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:18px;
+}
+.view.hidden,.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.full{grid-column:1/-1}
+label{font-weight:750}
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:#0e1326;
+ color:white;
+ font:inherit;
+}
+.sub,.hint,.status{color:var(--muted)}
+.notice{
+ margin:18px 0;
+ padding:14px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:12px;
+}
+.check{display:flex;gap:10px;margin:15px 0}
+.check input{width:auto}
+.list{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+ gap:12px;
+}
+.entry h3{margin-top:0}
+.entry p{font-size:13px;color:var(--muted)}
+.entry a{color:#bcb2ff}
+.empty{
+ padding:22px;
+ text-align:center;
+ border:1px dashed var(--line);
+ border-radius:12px;
+ color:var(--muted);
+ grid-column:1/-1;
+}
+.message{padding:12px;margin-top:12px;border-radius:10px}
+.ok{background:#15302d;color:#d7fff3}
+.err{background:#351c29;color:#ffe1e8}
+.stats-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:12px;
+ margin:18px 0;
+}
+.stat-card strong{display:block;font-size:28px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:#d9d4ff}
+.authbox{max-width:460px;margin:auto}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+footer{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:620px){
+ .grid,.rules{grid-template-columns:1fr}
+ .tabs{display:grid;grid-template-columns:1fr 1fr}
+ .full{grid-column:auto}
+}
 </style>
 </head>
 <body>
+
 <header>
- <div class="brand"><b>⌁</b> Geometry Dash community list</div>
+ <div>⌁ GEOMETRY DASH COMMUNITY LIST</div>
  <h1>The <span>Mouse</span> List</h1>
- <p class="intro">Submit Geometry Dash levels you've beaten or created. Add your video proof and share your level ID.</p>
+ <p class="intro">Submit Geometry Dash levels you've beaten or created.</p>
 </header>
+
 <main>
- <div class="topbar">
-  <div class="status" id="accountStatus">You are browsing as a guest.</div>
-  <div class="account-actions" id="guestActions"><button id="showLogin">Log in</button><button class="primary" id="showSignup">Create account</button></div>
-  <div class="account-actions hidden" id="userActions"><span class="profilepill" id="welcome"></span><button id="logout">Log out</button></div>
+
+<div class="topbar">
+ <span id="accountStatus">Browsing as guest</span>
+ <div id="guestActions">
+  <button onclick="showAuth('login')">Log in</button>
+  <button class="primary" onclick="showAuth('signup')">Create account</button>
  </div>
-
- <section class="panel authbox hidden" id="authPanel">
-  <h2 id="authTitle">Create your account</h2><p class="sub" id="authSub">Make an account to submit levels.</p>
-  <form id="authForm" class="grid">
-   <div class="field"><label for="authUsername">Username</label><input id="authUsername" minlength="3" maxlength="24" autocomplete="username" required placeholder="Choose a username"></div>
-   <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></div>
-   <div class="field hidden" id="confirmField"><label for="authConfirm">Confirm password</label><input id="authConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Type your password again"></div>
-   <div class="field hidden" id="signupCountryField"><label for="signupCountry">Country <span class="hint">(optional — change it later in Settings)</span></label><select id="signupCountry"><option value="">Prefer not to say</option></select></div>
-   <div class="full"><button class="primary" type="submit" id="authSubmit">Create account</button><button type="button" id="cancelAuth">Cancel</button></div>
-  </form><div id="authMessage" aria-live="polite"></div>
- </section>
-
- <div class="notice"><b>Account note:</b> This downloadable demo saves accounts, countries, and submissions in this browser on this device. Leaderboards are local to this browser and will not sync to other devices or other people. Do not reuse a real password here. A public launch needs secure server-side accounts and moderation.</div>
-
-
- <div class="tabs main-tabs" id="mainTabs">
-  <button class="tab active" data-view="submitView" type="button">➕ Submit</button>
-  <button class="tab" data-view="levelsView" type="button">📋 The List</button>
-  <button class="tab" data-view="leaderboardView" type="button">🏆 Leaderboard</button>
-  <button class="tab" data-view="countryView" type="button">🌍 Country leaderboard</button>
-  <button class="tab" data-view="rulesView" type="button">📜 Rules</button>
-  <button class="tab" data-view="settingsView" type="button">⚙️ Settings</button>
+ <div id="userActions" class="hidden">
+  <span id="welcome"></span>
+  <button onclick="logout()">Log out</button>
  </div>
- <section class="view" id="submitView">
-  <div class="tabs">
-   <button class="tab active" id="beatTab" type="button">🏆 Submit a beaten level</button>
-   <button class="tab" id="createTab" type="button">🧱 Submit a created level</button>
+</div>
+
+<section id="authPanel" class="panel authbox hidden">
+ <h2 id="authTitle">Create account</h2>
+ <form id="authForm">
+  <div class="field">
+   <label>Username</label>
+   <input id="authUsername" minlength="3" maxlength="24" required>
   </div>
- <section class="panel">
+  <div class="field">
+   <label>Password</label>
+   <input id="authPassword" type="password" minlength="8" required>
+  </div>
+  <div id="confirmField" class="field">
+   <label>Confirm password</label>
+   <input id="authConfirm" type="password">
+  </div>
+  <button class="primary" type="submit">Continue</button>
+  <button type="button" onclick="authPanel.classList.add('hidden')">Cancel</button>
+ </form>
+ <div id="authMessage"></div>
+</section>
+
+<div class="notice">
+ <b>Website information:</b> This prototype stores data in your browser.
+ A real public website needs a server and database for shared accounts,
+ submissions and secure moderator permissions.
+</div>
+
+<div class="tabs" id="mainTabs">
+ <button class="tab active" data-view="submitView">➕ Submit</button>
+ <button class="tab" data-view="levelsView">📋 The List</button>
+ <button class="tab" data-view="leaderboardView">🏆 Leaderboard</button>
+ <button class="tab" data-view="countryView">🌍 Countries</button>
+ <button class="tab" data-view="rulesView">📜 Rules</button>
+ <button class="tab" data-view="settingsView">⚙️ Settings</button>
+ <button class="tab" data-view="adminView">🛡️ Admin panel</button>
+</div>
+
+<!-- SUBMISSION PAGE -->
+<section class="view" id="submitView">
+
+ <div class="tabs">
+  <button class="tab active" id="beatTab">🏆 Beaten level</button>
+  <button class="tab" id="createTab">🧱 Created level</button>
+ </div>
+
+ <div class="panel">
   <form id="submissionForm">
    <h2 id="formTitle">Submit a beaten level</h2>
-   <p class="sub" id="formSub">Any Geometry Dash level is allowed. Enter its level ID and proof links.</p>
+   <p class="sub">Submit your level for moderator review.</p>
+
    <div class="grid">
-    <div class="field"><label for="levelName">Level name *</label><input id="levelName" maxlength="100" required placeholder="Level name"></div>
-    <div class="field"><label for="levelId">Level ID *</label><input id="levelId" inputmode="numeric" pattern="[0-9]+" maxlength="20" required placeholder="e.g. 12345678"></div>
-    <div class="field" id="hostField"><label for="levelHost">Where is the level uploaded? *</label><select id="levelHost"><option value="Official Geometry Dash servers">Official Geometry Dash servers</option><option value="GDPS">GDPS</option></select></div>
-    <div class="field hidden" id="categoryField"><label for="category">Level category</label><select id="category"><option>Rated level</option><option>My own level</option><option>Other level</option></select></div>
-    <div class="field hidden" id="gdpsNameField"><label for="gdpsName">GDPS name *</label><input id="gdpsName" placeholder="Name of the GDPS"></div>
-    <div class="field hidden" id="gdpsLinkField"><label for="gdpsLink">GDPS link *</label><input id="gdpsLink" type="url" placeholder="https://..."></div>
-    <div class="field full"><label for="mainVideo">Main video URL *</label><input id="mainVideo" type="url" required placeholder="YouTube, Twitch, or another video platform"><span class="hint">A working, reviewer-accessible link is required.</span></div>
-    <div class="field full"><label for="rawVideo">Raw footage URL (optional)</label><input id="rawVideo" type="url" placeholder="Optional link: YouTube, Twitch, or another platform"></div>
-   </div>
-   <fieldset>
-    <legend>Noclip information</legend>
-    <div class="grid">
-     <div class="field"><label for="accuracy">Noclip Accuracy (%)</label><input id="accuracy" type="number" min="0" max="100" step="any" placeholder="e.g. 100"><span class="hint">100% is allowed.</span></div>
-     <div class="field"><label for="deaths">Noclip Deaths</label><input id="deaths" type="number" min="0" step="1" placeholder="e.g. 0"><span class="hint">0 deaths is allowed.</span></div>
+    <div class="field">
+     <label>Level name *</label>
+     <input id="levelName" required maxlength="100">
     </div>
-   </fieldset>
-   <label class="check"><input id="proofConfirm" type="checkbox" required> I confirm the main video is accessible and shows the submitted gameplay.</label>
-   <button class="primary submit" type="submit">Submit for review →</button>
-   <div id="submitMessage" aria-live="polite"></div>
+
+    <div class="field">
+     <label>Level ID *</label>
+     <input id="levelId" required pattern="[0-9]+">
+    </div>
+
+    <div class="field hidden" id="hostField">
+     <label>Where is it uploaded?</label>
+     <select id="levelHost">
+      <option>Official Geometry Dash servers</option>
+      <option>GDPS</option>
+     </select>
+    </div>
+
+    <div class="field hidden" id="gdpsNameField">
+     <label>GDPS name *</label>
+     <input id="gdpsName">
+    </div>
+
+    <div class="field hidden" id="gdpsLinkField">
+     <label>GDPS link *</label>
+     <input id="gdpsLink" type="url">
+    </div>
+
+    <div class="field hidden" id="categoryField">
+     <label>Category</label>
+     <select id="category">
+      <option>Rated level</option>
+      <option>My own level</option>
+      <option>Other level</option>
+     </select>
+    </div>
+
+    <div class="field full">
+     <label>Main video URL *</label>
+     <input id="mainVideo" type="url" required>
+    </div>
+
+    <div class="field full">
+     <label>Raw footage URL (optional)</label>
+     <input id="rawVideo" type="url">
+    </div>
+
+    <div class="field">
+     <label>Noclip Accuracy (%)</label>
+     <input id="accuracy" type="number" min="0" max="100">
+    </div>
+
+    <div class="field">
+     <label>Noclip Deaths</label>
+     <input id="deaths" type="number" min="0">
+    </div>
+   </div>
+
+   <label class="check">
+    <input id="proofConfirm" type="checkbox" required>
+    I confirm my proof is accessible and shows the submitted gameplay.
+   </label>
+
+   <button class="primary" type="submit">Submit for review →</button>
+   <div id="submitMessage"></div>
   </form>
- </section>
- </section>
- <section class="view hidden" id="levelsView">
-  <div class="sectionhead"><h2>The Mouse List</h2><span class="status" id="submissionCount">0 submissions</span></div>
-  <p class="sub">All submitted levels appear here, newest first.</p>
-  <section class="list" id="entries"><div class="empty">No submissions yet. Log in and submit the first one!</div></section>
- </section>
- <section class="view hidden" id="leaderboardView">
-  <h2>Community statistics</h2><p class="sub">Calculated from accounts and submissions saved in this browser.</p>
-  <div class="stats-grid" id="statsGrid"></div>
-  <div class="sectionhead"><h2>Player leaderboard</h2><span class="status">Ranked by submitted levels</span></div>
-  <div class="table-wrap"><table class="leader-table"><thead><tr><th>#</th><th>Player</th><th>Submissions</th><th>Beaten</th><th>Created</th></tr></thead><tbody id="playerRanks"></tbody></table></div>
- </section>
- <section class="view hidden" id="countryView">
-  <h2>Country leaderboard</h2><p class="sub">Ranked by submitted levels from accounts that selected a country. Country is optional.</p>
-  <div class="table-wrap"><table class="leader-table"><thead><tr><th>#</th><th>Country</th><th>Players</th><th>Submissions</th></tr></thead><tbody id="countryRanks"></tbody></table></div>
- </section>
- <section class="view hidden" id="rulesView">
-  <h2>Website rules</h2><p class="sub">Read these rules before submitting to The Mouse List.</p>
-  <div class="rules">
-   <div class="rule"><b>1. Be respectful</b><p>Respect other players. Harassment, insults, threats, discrimination, and deliberate disruption are not allowed.</p></div>
-   <div class="rule"><b>2. Accurate information</b><p>Use the correct level name, level ID, category, and GDPS details when relevant. Do not impersonate another player.</p></div>
-   <div class="rule"><b>3. Any beaten level</b><p>Beaten-level submissions can be for any Geometry Dash level, including rated levels or your own levels.</p></div>
-   <div class="rule"><b>4. Created levels</b><p>Upload created levels to official Geometry Dash servers or a GDPS. Include the level ID. GDPS submissions also need the GDPS name and link.</p></div>
-   <div class="rule"><b>5. Main video</b><p>A working, reviewer-accessible main video is required and must show the submitted gameplay or level.</p></div>
-   <div class="rule"><b>6. Raw footage</b><p>Raw footage is optional. You may provide a link, but it is not required.</p></div>
-   <div class="rule"><b>7. Handcam</b><p>A mouse handcam must be visible in the main video, the raw footage, or both.</p></div>
-   <div class="rule"><b>8. Noclip information</b><p>Noclip Accuracy of 100% is accepted; anything below 100% is rejected. Noclip Deaths of 0 is accepted; anything higher than 0 is rejected.</p></div>
-   <div class="rule"><b>9. Honest proof</b><p>Do not fake, edit, or misrepresent proof. Submissions may be rejected if proof cannot be checked.</p></div>
-   <div class="rule"><b>10. Account and country</b><p>Use an account you control. Country selection is optional and can be changed later in Settings.</p></div>
-   <div class="rule"><b>11. Moderation</b><p>Submissions that break the rules may be removed.</p></div>
+ </div>
+</section>
+
+<!-- PUBLIC LEVEL LIST -->
+<section class="view hidden" id="levelsView">
+ <h2>The Mouse List</h2>
+ <p class="sub">Only approved submissions appear here.</p>
+ <div id="submissionCount"></div>
+ <div class="list" id="entries"></div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="view hidden" id="leaderboardView">
+ <h2>Community statistics</h2>
+ <div class="stats-grid" id="statsGrid"></div>
+
+ <h2>Player leaderboard</h2>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr><th>#</th><th>Player</th><th>Submissions</th><th>Beaten</th><th>Created</th></tr>
+   </thead>
+   <tbody id="playerRanks"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- COUNTRY LEADERBOARD -->
+<section class="view hidden" id="countryView">
+ <h2>Country leaderboard</h2>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr><th>#</th><th>Country</th><th>Players</th><th>Submissions</th></tr>
+   </thead>
+   <tbody id="countryRanks"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- RULES -->
+<section class="view hidden" id="rulesView">
+ <h2>Website rules</h2>
+ <div class="rules">
+  <div class="rule"><b>1. Respect</b><p>Respect other players.</p></div>
+  <div class="rule"><b>2. Accurate information</b><p>Submit correct level information.</p></div>
+  <div class="rule"><b>3. Any beaten level</b><p>Any Geometry Dash level is allowed.</p></div>
+  <div class="rule"><b>4. Created levels</b><p>Official servers and GDPS are allowed.</p></div>
+  <div class="rule"><b>5. Main video</b><p>A working main video is required.</p></div>
+  <div class="rule"><b>6. Raw footage</b><p>Raw footage is optional.</p></div>
+  <div class="rule"><b>7. Handcam</b><p>A mouse handcam must appear in the main video, raw footage, or both. It cannot be absent from both.</p></div>
+  <div class="rule"><b>8. Noclip</b><p>Accuracy must be 100% and deaths must be 0 if provided.</p></div>
+  <div class="rule"><b>9. Honest proof</b><p>Fake proof is not allowed.</p></div>
+  <div class="rule"><b>10. Accounts</b><p>Use an account you control.</p></div>
+  <div class="rule"><b>11. Moderation</b><p>Moderators can approve or reject submissions.</p></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view hidden" id="settingsView">
+ <h2>Settings</h2>
+ <p>Country setting</p>
+ <select id="settingsCountry">
+  <option value="">Prefer not to say</option>
+  <option>Romania</option>
+  <option>United States</option>
+  <option>United Kingdom</option>
+  <option>Germany</option>
+  <option>France</option>
+  <option>Spain</option>
+  <option>Italy</option>
+ </select>
+ <button class="primary" onclick="saveCountry()">Save country</button>
+ <div id="settingsMessage"></div>
+</section>
+
+<!-- ADMIN PANEL -->
+<section class="view hidden" id="adminView">
+
+ <div class="authbox panel" id="adminLoginBox">
+  <h2>🛡️ Admin panel</h2>
+  <p class="sub">Owner and moderator access only.</p>
+
+  <div class="field">
+   <label>Admin password</label>
+   <input id="adminPassword" type="password" placeholder="Enter password">
   </div>
- </section>
- <section class="view hidden" id="settingsView">
-  <h2>Settings</h2><p class="sub">Change the optional country saved on your account.</p>
-  <div class="panel settings-panel"><div class="field"><label for="settingsCountry">Your country</label><select id="settingsCountry"><option value="">Prefer not to say</option></select></div>
-  <button class="primary" id="saveCountry" type="button" style="margin-top:14px">Save country</button><div id="settingsMessage" aria-live="polite"></div></div>
- </section>
+
+  <button class="primary" id="adminUnlock">Enter admin panel</button>
+  <div id="adminLoginMessage"></div>
+ </div>
+
+ <!-- PRIVATE MODERATION AREA -->
+ <div id="adminWorkspace" class="hidden">
+
+  <div class="tabs">
+   <button class="tab active">📥 User submissions</button>
+   <button id="adminLock">🔒 Lock panel</button>
+  </div>
+
+  <h2>User submissions</h2>
+  <p class="sub">
+   These submissions are private and only visible to authorized moderators and the owner.
+  </p>
+
+  <div class="stats-grid" id="adminCounts"></div>
+
+  <div class="list" id="adminEntries"></div>
+
+ </div>
+</section>
 
 </main>
+
 <footer>THE MOUSE LIST · Geometry Dash community project</footer>
+
 <script>
-const $=id=>document.getElementById(id);
-const DB_USERS='tml_demo_users_v1',DB_SUBS='tml_demo_submissions_v1',DB_SESSION='tml_demo_session_v1';
-let mode='beat',currentUser=localStorage.getItem(DB_SESSION)||null,authMode='signup';
-const COUNTRIES=['Argentina','Australia','Austria','Belgium','Brazil','Bulgaria','Canada','Chile','China','Colombia','Croatia','Cyprus','Czechia','Denmark','Egypt','Estonia','Finland','France','Germany','Greece','Hungary','Iceland','India','Indonesia','Ireland','Israel','Italy','Japan','Latvia','Lithuania','Luxembourg','Malaysia','Mexico','Moldova','Netherlands','New Zealand','Norway','Pakistan','Philippines','Poland','Portugal','Romania','Serbia','Singapore','Slovakia','Slovenia','South Africa','South Korea','Spain','Sweden','Switzerland','Thailand','Turkey','Ukraine','United Arab Emirates','United Kingdom','United States','Vietnam'];
-function fillCountrySelects(){['signupCountry','settingsCountry'].forEach(id=>{const el=$(id);if(el)el.innerHTML='<option value="">Prefer not to say</option>'+COUNTRIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('')})}
-function currentProfile(){const users=read(DB_USERS,{});return currentUser?users[currentUser.toLowerCase()]||null:null}
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id));document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='leaderboardView'||id==='countryView')renderStatsAndRanks();if(id==='settingsView')$('settingsCountry').value=currentProfile()?.country||''}
-function renderStatsAndRanks(){
- const users=read(DB_USERS,{}),subs=read(DB_SUBS,[]),profiles=Object.values(users),players={};
- profiles.forEach(u=>players[u.username.toLowerCase()]={username:u.username,country:u.country||'',total:0,beat:0,create:0});
- subs.forEach(x=>{const k=String(x.user||'').toLowerCase();if(!players[k])players[k]={username:x.user,country:users[k]?.country||'',total:0,beat:0,create:0};players[k].total++;players[k][x.mode==='create'?'create':'beat']++});
- const ranked=Object.values(players).sort((a,b)=>b.total-a.total||a.username.localeCompare(b.username));
- const beaten=subs.filter(x=>x.mode==='beat').length,created=subs.filter(x=>x.mode==='create').length;
- $('statsGrid').innerHTML=[['Accounts',profiles.length],['Total submissions',subs.length],['Beaten levels',beaten],['Created levels',created]].map(([label,n])=>`<div class="stat-card"><strong>${n}</strong><span>${label}</span></div>`).join('');
- $('playerRanks').innerHTML=ranked.length?ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(p.username)}</td><td>${p.total}</td><td>${p.beat}</td><td>${p.create}</td></tr>`).join(''):'<tr><td colspan="5">No players yet.</td></tr>';
- const countries={};profiles.forEach(u=>{if(u.country){countries[u.country]??={country:u.country,players:0,submissions:0};countries[u.country].players++}});
- subs.forEach(x=>{const c=users[String(x.user||'').toLowerCase()]?.country;if(c){countries[c]??={country:c,players:0,submissions:0};countries[c].submissions++}});
- const rows=Object.values(countries).sort((a,b)=>b.submissions-a.submissions||b.players-a.players||a.country.localeCompare(b.country));
- $('countryRanks').innerHTML=rows.length?rows.map((c,i)=>`<tr><td>${i+1}</td><td>${safe(c.country)}</td><td>${c.players}</td><td>${c.submissions}</td></tr>`).join(''):'<tr><td colspan="4">No country selections yet.</td></tr>';
+const $ = id => document.getElementById(id);
+
+const DB_USERS = 'tml_users';
+const DB_SUBS = 'tml_submissions';
+const DB_SESSION = 'tml_session';
+
+// Prototype password gate only.
+// Do not use client-side passwords for real public security.
+const ADMIN_PASSWORD = 'lacasica';
+
+let currentUser = localStorage.getItem(DB_SESSION);
+let mode = 'beat';
+let adminUnlocked = false;
+
+function read(key, fallback) {
+ try {
+  return JSON.parse(localStorage.getItem(key)) || fallback;
+ } catch {
+  return fallback;
+ }
 }
 
-function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
-function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setMessage(el,msg,type){el.innerHTML=msg?`<div class="message ${type}">${msg}</div>`:''}
-function refreshAccount(){
- const logged=!!currentUser;$('guestActions').classList.toggle('hidden',logged);$('userActions').classList.toggle('hidden',!logged);
- $('accountStatus').textContent=logged?'Signed in':'You are browsing as a guest.';
- $('welcome').textContent=logged?'👤 '+currentUser:'';renderEntries();
+function write(key, value) {
+ localStorage.setItem(key, JSON.stringify(value));
 }
-function showAuth(which){authMode=which;$('authPanel').classList.remove('hidden');$('authTitle').textContent=which==='signup'?'Create your account':'Log in';$('authSub').textContent=which==='signup'?'Create a local demo account to submit levels.':'Log in to your saved local demo account.';$('confirmField').classList.toggle('hidden',which!=='signup');$('signupCountryField').classList.toggle('hidden',which!=='signup');$('authConfirm').required=which==='signup';$('authPassword').autocomplete=which==='signup'?'new-password':'current-password';$('authSubmit').textContent=which==='signup'?'Create account':'Log in';$('authMessage').innerHTML='';$('authForm').reset();$('authUsername').focus()}
-$('showSignup').onclick=()=>showAuth('signup');$('showLogin').onclick=()=>showAuth('login');$('cancelAuth').onclick=()=>$('authPanel').classList.add('hidden');
-// A local-demo password hash that also works when this HTML is opened as a file.
-function hex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}
-function randomSalt(){
- const bytes=new Uint8Array(16);
- if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
- else for(let i=0;i<bytes.length;i++) bytes[i]=Math.floor(Math.random()*256);
- return hex(bytes);
+
+function safe(value) {
+ return String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 }
-async function hashPassword(password,saltHex){
- const salt=saltHex||randomSalt();
- if(window.crypto && crypto.subtle && window.isSecureContext){
-  const enc=new TextEncoder(),saltBytes=Uint8Array.from(salt.match(/../g),x=>parseInt(x,16));
-  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:saltBytes,iterations:150000,hash:'SHA-256'},key,256);
-  return {salt,hash:hex(new Uint8Array(bits))};
+
+function message(id, text, type='ok') {
+ $(id).innerHTML = text ? `<div class="message ${type}">${text}</div>` : '';
+}
+
+function showView(id) {
+ document.querySelectorAll('.view').forEach(v => {
+  v.classList.toggle('hidden', v.id !== id);
+ });
+
+ document.querySelectorAll('#mainTabs .tab').forEach(b => {
+  b.classList.toggle('active', b.dataset.view === id);
+ });
+
+ if(id === 'leaderboardView' || id === 'countryView') {
+  renderStats();
  }
- // Fallback for browsers that block Web Crypto on locally opened files.
- // This is only suitable for this offline prototype, not a production login system.
- let value=salt+':'+password;
- for(let round=0;round<12000;round++){
-  let h=216613
-  for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}
-  value=(h>>>0).toString(16)+':'+value;
-  if(value.length>160)value=value.slice(0,160);
- }
- let out='';
- for(let i=0;i<8;i++){let h=2166136261^i;for(let j=0;j<value.length;j++){h^=value.charCodeAt(j);h=Math.imul(h,16777619)}out+=(h>>>0).toString(16).padStart(8,'0')}
- return {salt,hash:out};
+
+ if(id === 'levelsView') renderEntries();
+ if(id === 'adminView' && adminUnlocked) renderAdmin();
 }
-$('authForm').addEventListener('submit',async e=>{
+
+document.querySelectorAll('#mainTabs .tab').forEach(button => {
+ button.onclick = () => showView(button.dataset.view);
+});
+
+// ACCOUNT SYSTEM
+
+function showAuth(type) {
+ $('authPanel').classList.remove('hidden');
+ $('authTitle').textContent = type === 'signup' ? 'Create account' : 'Log in';
+ $('confirmField').classList.toggle('hidden', type !== 'signup');
+ $('authConfirm').required = type === 'signup';
+ $('authForm').dataset.mode = type;
+}
+
+$('authForm').onsubmit = async e => {
  e.preventDefault();
- try {
- const username=$('authUsername').value.trim(),password=$('authPassword').value;
- if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){setMessage($('authMessage'),'Use 3–24 letters, numbers, or underscores for your username.','err');return}
- let users=read(DB_USERS,{}),key=username.toLowerCase();
- if(authMode==='signup'){
-  if(users[key]){setMessage($('authMessage'),'That username is already registered in this browser.','err');return}
-  if(password!==$('authConfirm').value){setMessage($('authMessage'),'The passwords do not match.','err');return}
-  const derived=await hashPassword(password);users[key]={username,salt:derived.salt,hash:derived.hash,country:$('signupCountry').value};write(DB_USERS,users);currentUser=username;localStorage.setItem(DB_SESSION,username);$('authPanel').classList.add('hidden');refreshAccount();
- }else{
-  const user=users[key];if(!user){setMessage($('authMessage'),'Account not found in this browser. Create an account first.','err');return}
-  const derived=await hashPassword(password,user.salt);if(derived.hash!==user.hash){setMessage($('authMessage'),'Incorrect password.','err');return}
-  currentUser=user.username;localStorage.setItem(DB_SESSION,currentUser);$('authPanel').classList.add('hidden');refreshAccount();
+
+ const username = $('authUsername').value.trim();
+ const password = $('authPassword').value;
+ const users = read(DB_USERS, {});
+ const key = username.toLowerCase();
+
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
+  message('authMessage','Invalid username.','err');
+  return;
  }
- } catch(err) {
-  setMessage($('authMessage'),'Account setup failed in this browser. Try a current browser and make sure site data is enabled.','err');
+
+ if(e.target.dataset.mode === 'signup') {
+  if(users[key]) {
+   message('authMessage','Username already exists.','err');
+   return;
+  }
+
+  if(password !== $('authConfirm').value) {
+   message('authMessage','Passwords do not match.','err');
+   return;
+  }
+
+  users[key] = {
+   username,
+   password,
+   country:''
+  };
+
+  write(DB_USERS, users);
+ } else {
+  if(!users[key] || users[key].password !== password) {
+   message('authMessage','Incorrect username or password.','err');
+   return;
+  }
  }
-});
-$('logout').onclick=()=>{currentUser=null;localStorage.removeItem(DB_SESSION);refreshAccount();};
-document.querySelectorAll('#mainTabs .tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
-$('saveCountry').onclick=()=>{if(!currentUser){setMessage($('settingsMessage'),'Log in to change your country.','err');return}const users=read(DB_USERS,{}),key=currentUser.toLowerCase();if(!users[key]){setMessage($('settingsMessage'),'Account not found.','err');return}users[key].country=$('settingsCountry').value;write(DB_USERS,users);setMessage($('settingsMessage'),'Country setting saved.','ok');renderStatsAndRanks()};
-function setMode(next){
- mode=next;const creating=mode==='create';
- $('beatTab').classList.toggle('active',!creating);$('createTab').classList.toggle('active',creating);
- $('formTitle').textContent=creating?'Submit a created level':'Submit a beaten level';
- $('formSub').textContent=creating?'Upload your level to the official servers or a GDPS and provide its ID.':'Any Geometry Dash level is allowed. Enter its level ID and proof links.';
- $('hostField').classList.toggle('hidden',!creating);$('categoryField').classList.toggle('hidden',creating);
- updateGDPS();$('submitMessage').innerHTML='';
+
+ currentUser = users[key].username;
+ localStorage.setItem(DB_SESSION,currentUser);
+ $('authPanel').classList.add('hidden');
+ refreshAccount();
+};
+
+function refreshAccount() {
+ const logged = !!currentUser;
+
+ $('guestActions').classList.toggle('hidden',logged);
+ $('userActions').classList.toggle('hidden',!logged);
+ $('accountStatus').textContent = logged ? 'Signed in' : 'Browsing as guest';
+ $('welcome').textContent = logged ? '👤 ' + currentUser : '';
 }
-function updateGDPS(){const gdps=mode==='create'&&$('levelHost').value==='GDPS';$('gdpsNameField').classList.toggle('hidden',!gdps);$('gdpsLinkField').classList.toggle('hidden',!gdps);$('gdpsName').required=gdps;$('gdpsLink').required=gdps}
-$('beatTab').onclick=()=>setMode('beat');$('createTab').onclick=()=>setMode('create');$('levelHost').onchange=updateGDPS;
-$('submissionForm').addEventListener('submit',e=>{
- e.preventDefault();if(!currentUser){setMessage($('submitMessage'),'Please create an account or log in before submitting.','err');$('authPanel').classList.remove('hidden');return}
- if(!$('submissionForm').reportValidity())return;
- const raw=$('rawVideo').value.trim();
- const accuracy=$('accuracy').value,deaths=$('deaths').value;
- if(accuracy!==''&&Number(accuracy)!==100){setMessage($('submitMessage'),'Noclip Accuracy must be exactly 100%. Values below 100% are rejected.','err');return}
- if(deaths!==''&&Number(deaths)!==0){setMessage($('submitMessage'),'Noclip Deaths must be exactly 0. Values higher than 0 are rejected.','err');return}
- const item={user:currentUser,mode,name:$('levelName').value.trim(),id:$('levelId').value.trim(),video:$('mainVideo').value.trim(),raw,accuracy,deaths,host:mode==='create'?$('levelHost').value:'',category:mode==='beat'?$('category').value:'',gdpsName:$('gdpsName').value.trim(),gdpsLink:$('gdpsLink').value.trim(),date:new Date().toISOString()};
- const all=read(DB_SUBS,[]);all.unshift(item);write(DB_SUBS,all);renderEntries();
- setMessage($('submitMessage'),'Submission saved in this browser and marked <b>Pending review</b>. This demo does not publish it to a public website.','ok');
- $('submissionForm').reset();setMode(mode);
-});
-function renderEntries(){
- const all=read(DB_SUBS,[]);$('submissionCount').textContent=all.length+' submission'+(all.length===1?'':'s');
- if(!all.length){$('entries').innerHTML='<div class="empty">No submissions yet. Log in and submit the first one!</div>';renderStatsAndRanks();return}
- $('entries').innerHTML=all.map(x=>`<article class="entry"><h3>${safe(x.name)}</h3><p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'}</p><p>Level ID: <b>${safe(x.id)}</b> · Account: ${safe(x.user)}</p><p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdpsName?'· GDPS: '+safe(x.gdpsName):''}</p><p>Noclip Accuracy: ${x.accuracy===''?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths===''?'Not provided':safe(x.deaths)}</p><p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw?' · <a href="'+safe(x.raw)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p><p>Status: <b>Pending review</b></p></article>`).join('');
- renderStatsAndRanks();
+
+function logout() {
+ currentUser = null;
+ localStorage.removeItem(DB_SESSION);
+ refreshAccount();
 }
-fillCountrySelects();setMode('beat');refreshAccount();renderStatsAndRanks();
+
+function saveCountry() {
+ if(!currentUser) {
+  message('settingsMessage','Log in first.','err');
+  return;
+ }
+
+ const users = read(DB_USERS,{});
+ const key = currentUser.toLowerCase();
+
+ users[key].country = $('settingsCountry').value;
+ write(DB_USERS,users);
+
+ message('settingsMessage','Country saved.');
+}
+
+// SUBMISSION SYSTEM
+
+function setMode(next) {
+ mode = next;
+ const creating = mode === 'create';
+
+ $('beatTab').classList.toggle('active',!creating);
+ $('createTab').classList.toggle('active',creating);
+
+ $('formTitle').textContent =
+  creating ? 'Submit a created level' : 'Submit a beaten level';
+
+ $('hostField').classList.toggle('hidden',!creating);
+ $('gdpsNameField').classList.toggle('hidden',
+  !creating || $('levelHost').value !== 'GDPS');
+ $('gdpsLinkField').classList.toggle('hidden',
+  !creating || $('levelHost').value !== 'GDPS');
+ $('categoryField').classList.toggle('hidden',creating);
+
+ $('gdpsName').required = creating && $('levelHost').value === 'GDPS';
+ $('gdpsLink').required = creating && $('levelHost').value === 'GDPS';
+}
+
+$('beatTab').onclick = () => setMode('beat');
+$('createTab').onclick = () => setMode('create');
+$('levelHost').onchange = () => setMode(mode);
+
+$('submissionForm').onsubmit = e => {
+ e.preventDefault();
+
+ if(!currentUser) {
+  message('submitMessage','Please log in first.','err');
+  showAuth('login');
+  return;
+ }
+
+ const accuracy = $('accuracy').value;
+ const deaths = $('deaths').value;
+
+ if(accuracy !== '' && Number(accuracy) !== 100) {
+  message('submitMessage','Noclip accuracy must be 100%.','err');
+  return;
+ }
+
+ if(deaths !== '' && Number(deaths) !== 0) {
+  message('submitMessage','Noclip deaths must be 0.','err');
+  return;
+ }
+
+ const item = {
+  user:currentUser,
+  mode,
+  name:$('levelName').value.trim(),
+  id:$('levelId').value.trim(),
+  video:$('mainVideo').value.trim(),
+  raw:$('rawVideo').value.trim(),
+  accuracy,
+  deaths,
+  host:mode === 'create' ? $('levelHost').value : '',
+  category:mode === 'beat' ? $('category').value : '',
+  gdpsName:$('gdpsName').value.trim(),
+  gdpsLink:$('gdpsLink').value.trim(),
+  date:new Date().toISOString(),
+  status:'pending'
+ };
+
+ const all = read(DB_SUBS,[]);
+ all.unshift(item);
+ write(DB_SUBS,all);
+
+ message(
+  'submitMessage',
+  'Submission sent to User Submissions! It is waiting for moderator approval.'
+ );
+
+ $('submissionForm').reset();
+ setMode('beat');
+
+ if(adminUnlocked) renderAdmin();
+};
+
+// PUBLIC LIST
+
+function renderEntries() {
+ const approved = read(DB_SUBS,[])
+  .filter(x => x.status === 'approved');
+
+ $('submissionCount').textContent =
+  approved.length + ' approved submissions';
+
+ if(!approved.length) {
+  $('entries').innerHTML =
+   '<div class="empty">No approved levels yet.</div>';
+  return;
+ }
+
+ $('entries').innerHTML = approved.map(x => `
+  <article class="entry">
+   <h3>${safe(x.name)}</h3>
+   <p>${x.mode === 'beat' ? '🏆 Beaten level' : '🧱 Created level'}</p>
+   <p>Level ID: ${safe(x.id)}</p>
+   <p>Player: ${safe(x.user)}</p>
+   <p>${safe(x.host || x.category)}</p>
+   <p>
+    <a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>
+    ${x.raw ? ' · <a href="'+safe(x.raw)+'" target="_blank" rel="noopener">Raw footage</a>' : ''}
+   </p>
+   <p>Status: Approved</p>
+  </article>
+ `).join('');
+}
+
+// ADMIN ACCESS
+
+$('adminUnlock').onclick = unlockAdmin;
+
+$('adminPassword').addEventListener('keydown',e => {
+ if(e.key === 'Enter') unlockAdmin();
+});
+
+function unlockAdmin() {
+ const password = $('adminPassword').value;
+
+ if(password !== ADMIN_PASSWORD) {
+  message('adminLoginMessage','Incorrect password.','err');
+  return;
+ }
+
+ adminUnlocked = true;
+
+ $('adminLoginBox').classList.add('hidden');
+ $('adminWorkspace').classList.remove('hidden');
+ $('adminPassword').value = '';
+
+ renderAdmin();
+}
+
+$('adminLock').onclick = () => {
+ adminUnlocked = false;
+
+ $('adminLoginBox').classList.remove('hidden');
+ $('adminWorkspace').classList.add('hidden');
+
+ $('adminPassword').value = '';
+ showView('submitView');
+};
+
+// PRIVATE USER SUBMISSIONS
+
+function renderAdmin() {
+ if(!adminUnlocked) return;
+
+ const all = read(DB_SUBS,[]);
+
+ const pending = all.filter(x => !x.status || x.status === 'pending');
+ const approved = all.filter(x => x.status === 'approved');
+ const rejected = all.filter(x => x.status === 'rejected');
+
+ $('adminCounts').innerHTML = [
+  ['Pending',pending.length],
+  ['Approved',approved.length],
+  ['Rejected',rejected.length]
+ ].map(([label,count]) => `
+  <div class="stat-card">
+   <strong>${count}</strong>
+   <span>${label}</span>
+  </div>
+ `).join('');
+
+ if(!all.length) {
+  $('adminEntries').innerHTML =
+   '<div class="empty">No user submissions yet.</div>';
+  return;
+ }
+
+ $('adminEntries').innerHTML = all.map((x,index) => {
+  const status = x.status || 'pending';
+
+  return `
+   <article class="entry">
+    <h3>${safe(x.name)}</h3>
+
+    <p>
+     ${x.mode === 'beat' ? '🏆 Beaten level' : '🧱 Created level'}
+    </p>
+
+    <p>Submitted by: <b>${safe(x.user)}</b></p>
+    <p>Level ID: ${safe(x.id)}</p>
+    <p>Host: ${safe(x.host || x.category)}</p>
+
+    ${x.gdpsName ? `<p>GDPS: ${safe(x.gdpsName)}</p>` : ''}
+
+    <p>Noclip Accuracy: ${safe(x.accuracy || 'Not provided')}</p>
+    <p>Noclip Deaths: ${safe(x.deaths || 'Not provided')}</p>
+
+    <p>
+     <a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>
+     ${x.raw ? ' · <a href="'+safe(x.raw)+'" target="_blank" rel="noopener">Raw footage</a>' : ''}
+    </p>
+
+    ${x.gdpsLink ? `<p><a href="${safe(x.gdpsLink)}" target="_blank" rel="noopener">GDPS website</a></p>` : ''}
+
+    <p>Status: <b>${safe(status.toUpperCase())}</b></p>
+
+    ${status !== 'approved' ? `
+     <button class="primary" onclick="reviewSubmission(${index},'approved')">
+      ✓ Approve & publish
+     </button>
+    ` : ''}
+
+    ${status !== 'rejected' ? `
+     <button onclick="reviewSubmission(${index},'rejected')">
+      ✕ Reject
+     </button>
+    ` : ''}
+   </article>
+  `;
+ }).join('');
+}
+
+function reviewSubmission(index,status) {
+ if(!adminUnlocked) return;
+
+ const all = read(DB_SUBS,[]);
+
+ if(!all[index]) return;
+
+ all[index].status = status;
+ all[index].reviewedAt = new Date().toISOString();
+
+ write(DB_SUBS,all);
+
+ renderAdmin();
+ renderEntries();
+ renderStats();
+}
+
+// LEADERBOARDS
+
+function renderStats() {
+ const users = read(DB_USERS,{});
+ const approved = read(DB_SUBS,[])
+  .filter(x => x.status === 'approved');
+
+ const players = {};
+
+ Object.values(users).forEach(u => {
+  players[u.username.toLowerCase()] = {
+   username:u.username,
+   total:0,
+   beat:0,
+   create:0,
+   country:u.country || ''
+  };
+ });
+
+ approved.forEach(x => {
+  const key = x.user.toLowerCase();
+
+  if(!players[key]) {
+   players[key] = {
+    username:x.user,
+    total:0,
+    beat:0,
+    create:0,
+    country:''
+   };
+  }
+
+  players[key].total++;
+
+  if(x.mode === 'create') players[key].create++;
+  else players[key].beat++;
+ });
+
+ const ranked = Object.values(players)
+  .sort((a,b) => b.total - a.total);
+
+ $('statsGrid').innerHTML = [
+  ['Accounts',Object.keys(users).length],
+  ['Approved submissions',approved.length],
+  ['Beaten levels',approved.filter(x=>x.mode==='beat').length],
+  ['Created levels',approved.filter(x=>x.mode==='create').length]
+ ].map(([label,count]) => `
+  <div class="stat-card">
+   <strong>${count}</strong>
+   <span>${label}</span>
+  </div>
+ `).join('');
+
+ $('playerRanks').innerHTML = ranked.map((p,i) => `
+  <tr>
+   <td>${i+1}</td>
+   <td>${safe(p.username)}</td>
+   <td>${p.total}</td>
+   <td>${p.beat}</td>
+   <td>${p.create}</td>
+  </tr>
+ `).join('');
+
+ const countries = {};
+
+ Object.values(players).forEach(p => {
+  if(!p.country) return;
+
+  if(!countries[p.country]) {
+   countries[p.country] = {players:0,submissions:0};
+  }
+
+  countries[p.country].players++;
+ });
+
+ approved.forEach(x => {
+  const country = players[x.user.toLowerCase()]?.country;
+
+  if(country && countries[country]) {
+   countries[country].submissions++;
+  }
+ });
+
+ $('countryRanks').innerHTML = Object.entries(countries)
+  .sort((a,b) => b[1].submissions-a[1].submissions)
+  .map(([country,data],i) => `
+   <tr>
+    <td>${i+1}</td>
+    <td>${safe(country)}</td>
+    <td>${data.players}</td>
+    <td>${data.submissions}</td>
+   </tr>
+  `).join('');
+}
+
+// INITIALIZE
+
+function initialize() {
+ refreshAccount();
+ setMode('beat');
+ renderEntries();
+ renderStats();
+}
+
+initialize();
 </script>
 </body>
 </html>

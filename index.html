@@ -66,56 +66,61 @@ footer{text-align:center;color:#7883a5;padding:20px;font-size:12px}
   <button class="tab" data-view="countryView" type="button">🌍 Country leaderboard</button>
   <button class="tab" data-view="rulesView" type="button">📜 Rules</button>
   <button class="tab" data-view="settingsView" type="button">⚙️ Settings</button>
-  <button class="tab" data-view="adminView" type="button" onclick="document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='adminView'));document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.view==='adminView'))">🔐 Admin panel</button>
+  <button class="tab" data-view="adminView" type="button">🔐 Admin panel</button>
   <button class="tab hidden" id="userSubmissionsTab" data-view="userSubmissionsView" type="button">🛡️ User submissions</button>
  </div>
+
  <section class="view" id="submitView">
   <div class="tabs">
    <button class="tab active" id="beatTab" type="button">🏆 Submit a beaten level</button>
    <button class="tab" id="createTab" type="button">🧱 Submit a created level</button>
   </div>
- <section class="panel">
-  <form id="submissionForm">
-   <h2 id="formTitle">Submit a beaten level</h2>
-   <p class="sub" id="formSub">Any Geometry Dash level is allowed. Enter its level ID and proof links.</p>
-   <div class="grid">
-    <div class="field"><label for="levelName">Level name *</label><input id="levelName" maxlength="100" required placeholder="Level name"></div>
-    <div class="field"><label for="levelId">Level ID *</label><input id="levelId" inputmode="numeric" pattern="[0-9]+" maxlength="20" required placeholder="e.g. 12345678"></div>
-    <div class="field" id="hostField"><label for="levelHost">Where is the level uploaded? *</label><select id="levelHost"><option value="Official Geometry Dash servers">Official Geometry Dash servers</option><option value="GDPS">GDPS</option></select></div>
-    <div class="field hidden" id="categoryField"><label for="category">Level category</label><select id="category"><option>Rated level</option><option>My own level</option><option>Other level</option></select></div>
-    <div class="field hidden" id="gdpsNameField"><label for="gdpsName">GDPS name *</label><input id="gdpsName" placeholder="Name of the GDPS"></div>
-    <div class="field hidden" id="gdpsLinkField"><label for="gdpsLink">GDPS link *</label><input id="gdpsLink" type="url" placeholder="https://..."></div>
-    <div class="field full"><label for="mainVideo">Main video URL *</label><input id="mainVideo" type="url" required placeholder="YouTube, Twitch, or another video platform"><span class="hint">A working, reviewer-accessible link is required.</span></div>
-    <div class="field full"><label for="rawVideo">Raw footage URL (optional)</label><input id="rawVideo" type="url" placeholder="Optional link: YouTube, Twitch, or another platform"></div>
-   </div>
-   <fieldset>
-    <legend>Noclip information</legend>
+  <section class="panel">
+   <form id="submissionForm">
+    <h2 id="formTitle">Submit a beaten level</h2>
+    <p class="sub" id="formSub">Any Geometry Dash level is allowed. Enter its level ID and proof links.</p>
     <div class="grid">
-     <div class="field"><label for="accuracy">Noclip Accuracy (%)</label><input id="accuracy" type="number" min="0" max="100" step="any" placeholder="e.g. 100"><span class="hint">100% is allowed.</span></div>
-     <div class="field"><label for="deaths">Noclip Deaths</label><input id="deaths" type="number" min="0" step="1" placeholder="e.g. 0"><span class="hint">0 deaths is allowed.</span></div>
+     <div class="field"><label for="levelName">Level name *</label><input id="levelName" maxlength="100" required placeholder="Level name"></div>
+     <div class="field"><label for="levelId">Level ID *</label><input id="levelId" inputmode="numeric" pattern="[0-9]+" maxlength="20" required placeholder="e.g. 12345678"></div>
+     <div class="field" id="hostField"><label for="levelHost">Where is the level uploaded? *</label><select id="levelHost"><option value="Official Geometry Dash servers">Official Geometry Dash servers</option><option value="GDPS">GDPS</option></select></div>
+     <div class="field hidden" id="categoryField"><label for="category">Level category</label><select id="category"><option>Rated level</option><option>My own level</option><option>Other level</option></select></div>
+     <div class="field hidden" id="gdpsNameField"><label for="gdpsName">GDPS name *</label><input id="gdpsName" placeholder="Name of the GDPS"></div>
+     <div class="field hidden" id="gdpsLinkField"><label for="gdpsLink">GDPS link *</label><input id="gdpsLink" type="url" placeholder="https://..."></div>
+     <div class="field full"><label for="mainVideo">Main video URL *</label><input id="mainVideo" type="url" required placeholder="YouTube, Twitch, or another video platform"><span class="hint">A working, reviewer-accessible link is required.</span></div>
+     <div class="field full"><label for="rawVideo">Raw footage URL (optional)</label><input id="rawVideo" type="url" placeholder="Optional link: YouTube, Twitch, or another platform"></div>
     </div>
-   </fieldset>
-   <label class="check"><input id="proofConfirm" type="checkbox" required> I confirm the main video is accessible and shows the submitted gameplay.</label>
-   <button class="primary submit" type="submit">Submit for review →</button>
-   <div id="submitMessage" aria-live="polite"></div>
-  </form>
+    <fieldset>
+     <legend>Noclip information</legend>
+     <div class="grid">
+      <div class="field"><label for="accuracy">Noclip Accuracy (%)</label><input id="accuracy" type="number" min="0" max="100" step="any" placeholder="e.g. 100"><span class="hint">100% is allowed.</span></div>
+      <div class="field"><label for="deaths">Noclip Deaths</label><input id="deaths" type="number" min="0" step="1" placeholder="e.g. 0"><span class="hint">0 deaths is allowed.</span></div>
+     </div>
+    </fieldset>
+    <label class="check"><input id="proofConfirm" type="checkbox" required> I confirm the main video is accessible and shows the submitted gameplay.</label>
+    <button class="primary submit" type="submit">Submit for review →</button>
+    <div id="submitMessage" aria-live="polite"></div>
+   </form>
+  </section>
  </section>
- </section>
+
  <section class="view hidden" id="levelsView">
   <div class="sectionhead"><h2>The Mouse List</h2><span class="status" id="submissionCount">0 submissions</span></div>
   <p class="sub">All submitted levels appear here, newest first.</p>
   <section class="list" id="entries"><div class="empty">No submissions yet. Log in and submit the first one!</div></section>
  </section>
+
  <section class="view hidden" id="leaderboardView">
   <h2>Community statistics</h2><p class="sub">Calculated from accounts and submissions saved in this browser.</p>
   <div class="stats-grid" id="statsGrid"></div>
   <div class="sectionhead"><h2>Player leaderboard</h2><span class="status">Ranked by submitted levels</span></div>
   <div class="table-wrap"><table class="leader-table"><thead><tr><th>#</th><th>Player</th><th>Submissions</th><th>Beaten</th><th>Created</th></tr></thead><tbody id="playerRanks"></tbody></table></div>
  </section>
+
  <section class="view hidden" id="countryView">
   <h2>Country leaderboard</h2><p class="sub">Ranked by submitted levels from accounts that selected a country. Country is optional.</p>
   <div class="table-wrap"><table class="leader-table"><thead><tr><th>#</th><th>Country</th><th>Players</th><th>Submissions</th></tr></thead><tbody id="countryRanks"></tbody></table></div>
  </section>
+
  <section class="view hidden" id="rulesView">
   <h2>Website rules</h2><p class="sub">Read these rules before submitting to The Mouse List.</p>
   <div class="rules">
@@ -132,11 +137,16 @@ footer{text-align:center;color:#7883a5;padding:20px;font-size:12px}
    <div class="rule"><b>11. Moderation</b><p>Submissions that break the rules may be removed.</p></div>
   </div>
  </section>
+
  <section class="view hidden" id="settingsView">
   <h2>Settings</h2><p class="sub">Change the optional country saved on your account.</p>
-  <div class="panel settings-panel"><div class="field"><label for="settingsCountry">Your country</label><select id="settingsCountry"><option value="">Prefer not to say</option></select></div>
-  <button class="primary" id="saveCountry" type="button" style="margin-top:14px">Save country</button><div id="settingsMessage" aria-live="polite"></div></div>
+  <div class="panel settings-panel">
+   <div class="field"><label for="settingsCountry">Your country</label><select id="settingsCountry"><option value="">Prefer not to say</option></select></div>
+   <button class="primary" id="saveCountry" type="button" style="margin-top:14px">Save country</button>
+   <div id="settingsMessage" aria-live="polite"></div>
+  </div>
  </section>
+
  <section class="view hidden" id="adminView">
   <h2>Admin panel</h2>
   <p class="sub">Enter the moderator password to open the private submissions queue.</p>
@@ -148,51 +158,359 @@ footer{text-align:center;color:#7883a5;padding:20px;font-size:12px}
    <div id="adminLoginMessage" aria-live="polite"></div>
   </div>
  </section>
+
  <section class="view hidden" id="userSubmissionsView">
   <div class="sectionhead"><h2>User submissions</h2><button type="button" class="small" id="adminLock">Lock admin panel</button></div>
   <p class="sub">Private moderator queue. Choose Accepted or Rejected for each submission.</p>
   <section class="list" id="adminEntries"><div class="empty">No user submissions yet.</div></section>
  </section>
-
 </main>
+
 <footer>THE MOUSE LIST · Geometry Dash community project</footer>
+
 <script>
 const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
 const SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 let mode='beat',currentUser=null,currentProfileData=null,authMode='signup',adminUnlocked=false,adminPasswordMemory='';
+
 const COUNTRIES=['Argentina','Australia','Austria','Belgium','Brazil','Bulgaria','Canada','Chile','China','Colombia','Croatia','Cyprus','Czechia','Denmark','Egypt','Estonia','Finland','France','Germany','Greece','Hungary','Iceland','India','Indonesia','Ireland','Israel','Italy','Japan','Latvia','Lithuania','Luxembourg','Malaysia','Mexico','Moldova','Netherlands','New Zealand','Norway','Pakistan','Philippines','Poland','Portugal','Romania','Serbia','Singapore','Slovakia','Slovenia','South Africa','South Korea','Spain','Sweden','Switzerland','Thailand','Turkey','Ukraine','United Arab Emirates','United Kingdom','United States','Vietnam'];
-function fillCountrySelects(){['signupCountry','settingsCountry'].forEach(id=>{const el=$(id);if(el)el.innerHTML='<option value="">Prefer not to say</option>'+COUNTRIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('')})}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setMessage(el,msg,type){el.innerHTML=msg?`<div class="message ${type}">${msg}</div>`:''}
-async function loadProfile(){if(!currentUser){currentProfileData=null;return}const {data,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();if(error)throw error;currentProfileData=data}
-async function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id));document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='leaderboardView'||id==='countryView')await renderStatsAndRanks();if(id==='settingsView')$('settingsCountry').value=currentProfileData?.country||'';if(id==='adminView'&&!adminUnlocked)$('adminPassword').focus();if(id==='userSubmissionsView'){if(!adminUnlocked){showView('adminView');return}await renderAdminEntries()}}
-function refreshAccount(){const logged=!!currentUser;$('guestActions').classList.toggle('hidden',logged);$('userActions').classList.toggle('hidden',!logged);$('accountStatus').textContent=logged?'Signed in':'You are browsing as a guest.';$('welcome').textContent=logged?'👤 '+(currentProfileData?.username||'Member'):'';renderEntries()}
-function showAuth(which){authMode=which;$('authPanel').classList.remove('hidden');$('authTitle').textContent=which==='signup'?'Create your account':'Log in';$('authSub').textContent=which==='signup'?'Create an account with a username and password.':'Log in with your username and password.';$('confirmField').classList.toggle('hidden',which!=='signup');$('signupCountryField').classList.toggle('hidden',which!=='signup');$('authConfirm').required=which==='signup';$('authUsername').required=true;$('authUsername').parentElement.classList.remove('hidden');$('authUsername').placeholder=which==='signup'?'Choose a username':'Your username';$('authPassword').autocomplete=which==='signup'?'new-password':'current-password';$('authSubmit').textContent=which==='signup'?'Create account':'Log in';$('authMessage').innerHTML='';$('authForm').reset();$('authUsername').focus()}
-$('showSignup').onclick=()=>showAuth('signup');$('showLogin').onclick=()=>showAuth('login');$('cancelAuth').onclick=()=>$('authPanel').classList.add('hidden');
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('authUsername').value.trim(),password=$('authPassword').value;try{if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){setMessage($('authMessage'),'Use 3–24 letters, numbers, or underscores for your username.','err');return}const authEmail=username.toLowerCase()+'@accounts.the-mouse-list.invalid';if(authMode==='signup'){if(password!==$('authConfirm').value){setMessage($('authMessage'),'The passwords do not match.','err');return}const {data,error}=await sb.auth.signUp({email:authEmail,password,options:{data:{username,country:$('signupCountry').value}}});if(error)throw error;if(!data.session){setMessage($('authMessage'),'Account created, but automatic sign-in was not enabled. Ask the site owner to disable email confirmations in Supabase Auth settings.','ok');return}}else{const {error}=await sb.auth.signInWithPassword({email:authEmail,password});if(error)throw error}const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;if(currentUser)await loadProfile();$('authPanel').classList.add('hidden');refreshAccount()}catch(err){setMessage($('authMessage'),safe(err.message||'Account action failed.'),'err')}});
-$('logout').onclick=async()=>{await sb.auth.signOut();currentUser=null;currentProfileData=null;adminUnlocked=false;adminPasswordMemory='';$('userSubmissionsTab').classList.add('hidden');refreshAccount()};
-sb.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;try{if(currentUser)await loadProfile();else currentProfileData=null;refreshAccount()}catch(e){console.error(e)}});
-document.querySelectorAll('#mainTabs .tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
-$('saveCountry').onclick=async()=>{if(!currentUser){setMessage($('settingsMessage'),'Log in to change your country.','err');return}const {error}=await sb.from('profiles').update({country:$('settingsCountry').value}).eq('id',currentUser.id);if(error){setMessage($('settingsMessage'),safe(error.message),'err');return}await loadProfile();setMessage($('settingsMessage'),'Country setting saved.','ok');await renderStatsAndRanks()};
-function setMode(next){mode=next;const creating=mode==='create';$('beatTab').classList.toggle('active',!creating);$('createTab').classList.toggle('active',creating);$('formTitle').textContent=creating?'Submit a created level':'Submit a beaten level';$('formSub').textContent=creating?'Upload your level to the official servers or a GDPS and provide its ID.':'Any Geometry Dash level is allowed. Enter its level ID and proof links.';$('hostField').classList.toggle('hidden',!creating);$('categoryField').classList.toggle('hidden',creating);updateGDPS();$('submitMessage').innerHTML=''}
-function updateGDPS(){const gdps=mode==='create'&&$('levelHost').value==='GDPS';$('gdpsNameField').classList.toggle('hidden',!gdps);$('gdpsLinkField').classList.toggle('hidden',!gdps);$('gdpsName').required=gdps;$('gdpsLink').required=gdps}
-$('beatTab').onclick=()=>setMode('beat');$('createTab').onclick=()=>setMode('create');$('levelHost').onchange=updateGDPS;
 
-$('submissionForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){setMessage($('submitMessage'),'Please create an account or log in before submitting.','err');$('authPanel').classList.remove('hidden');return}if(!$('submissionForm').reportValidity())return;const accuracy=$('accuracy').value,deaths=$('deaths').value;if(accuracy!==''&&Number(accuracy)!==100){setMessage($('submitMessage'),'Noclip Accuracy must be exactly 100%. Values below 100% are rejected.','err');return}if(deaths!==''&&Number(deaths)!==0){setMessage($('submitMessage'),'Noclip Deaths must be exactly 0. Values higher than 0 are rejected.','err');return}const item={user_id:currentUser.id,username:currentProfileData.username,mode,name:$('levelName').value.trim(),level_id:$('levelId').value.trim(),video:$('mainVideo').value.trim(),raw_video:$('rawVideo').value.trim(),accuracy:accuracy===''?null:Number(accuracy),deaths:deaths===''?null:Number(deaths),host:mode==='create'?$('levelHost').value:null,category:mode==='beat'?$('category').value:null,gdps_name:$('gdpsName').value.trim(),gdps_link:$('gdpsLink').value.trim(),status:'pending'};const {error}=await sb.from('submissions').insert(item);if(error){setMessage($('submitMessage'),safe(error.message),'err');return}setMessage($('submitMessage'),'Submission sent! It will appear publicly after moderator approval.','ok');$('submissionForm').reset();setMode(mode)});
+function fillCountrySelects(){
+ ['signupCountry','settingsCountry'].forEach(id=>{
+  const el=$(id);
+  if(el)el.innerHTML='<option value="">Prefer not to say</option>'+COUNTRIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+ });
+}
 
-async function renderEntries(){const {data,error}=await sb.from('submissions').select('*').eq('status','accepted').order('created_at',{ascending:false});if(error){$('entries').innerHTML='<div class="empty">Could not load the public list. Check the Supabase setup.</div>';return}const all=data||[];$('submissionCount').textContent=all.length+' accepted submission'+(all.length===1?'':'s');if(!all.length){$('entries').innerHTML='<div class="empty">No accepted submissions yet. Log in and submit the first one!</div>';return}$('entries').innerHTML=all.map(x=>`<article class="entry"><h3>${safe(x.name)}</h3><p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'}</p><p>Level ID: <b>${safe(x.level_id)}</b> · Account: ${safe(x.username)}</p><p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdps_name?'· GDPS: '+safe(x.gdps_name):''}</p><p>Noclip Accuracy: ${x.accuracy==null?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths==null?'Not provided':safe(x.deaths)}</p><p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?' · <a href="'+safe(x.raw_video)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p><p>Status: <b>Accepted</b></p></article>`).join('')}
+function safe(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-async function renderStatsAndRanks(){const [{data:profiles},{data:subs}]=await Promise.all([sb.from('profiles').select('username,country'),sb.from('submissions').select('username,mode').eq('status','accepted')]);const ps=profiles||[],ss=subs||[],players={};ps.forEach(u=>players[u.username.toLowerCase()]={username:u.username,country:u.country||'',total:0,beat:0,create:0});ss.forEach(x=>{const k=x.username.toLowerCase();if(!players[k])players[k]={username:x.username,country:'',total:0,beat:0,create:0};players[k].total++;players[k][x.mode==='create'?'create':'beat']++});const ranked=Object.values(players).sort((a,b)=>b.total-a.total||a.username.localeCompare(b.username));$('statsGrid').innerHTML=[['Accounts',ps.length],['Total submissions',ss.length],['Beaten levels',ss.filter(x=>x.mode==='beat').length],['Created levels',ss.filter(x=>x.mode==='create').length]].map(([label,n])=>`<div class="stat-card"><strong>${n}</strong><span>${label}</span></div>`).join('');$('playerRanks').innerHTML=ranked.length?ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(p.username)}</td><td>${p.total}</td><td>${p.beat}</td><td>${p.create}</td></tr>`).join(''):'<tr><td colspan="5">No players yet.</td></tr>';const countries={};ps.forEach(u=>{if(u.country){countries[u.country]??={country:u.country,players:0,submissions:0};countries[u.country].players++}});ss.forEach(x=>{const c=ps.find(u=>u.username.toLowerCase()===x.username.toLowerCase())?.country;if(c){countries[c]??={country:c,players:0,submissions:0};countries[c].submissions++}});const rows=Object.values(countries).sort((a,b)=>b.submissions-a.submissions||b.players-a.players||a.country.localeCompare(b.country));$('countryRanks').innerHTML=rows.length?rows.map((c,i)=>`<tr><td>${i+1}</td><td>${safe(c.country)}</td><td>${c.players}</td><td>${c.submissions}</td></tr>`).join(''):'<tr><td colspan="4">No country selections yet.</td></tr>'}
+function setMessage(el,msg,type){
+ el.innerHTML=msg?`<div class="message ${type}">${msg}</div>`:'';
+}
 
-async function adminRequest(action,extra={}){const res=await fetch(SUPABASE_URL+'/functions/v1/admin-api',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'x-admin-password':adminPasswordMemory},body:JSON.stringify({action,...extra})});const body=await res.json();if(!res.ok)throw new Error(body.error||'Moderator request failed');return body}
-$('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();adminPasswordMemory=$('adminPassword').value;try{await adminRequest('verify');adminUnlocked=true;$('adminLoginMessage').innerHTML='';$('adminPassword').value='';$('userSubmissionsTab').classList.remove('hidden');showView('userSubmissionsView')}catch(err){adminPasswordMemory='';adminUnlocked=false;setMessage($('adminLoginMessage'),safe(err.message),'err')}});
-async function renderAdminEntries(){if(!adminUnlocked)return;try{const {submissions}=await adminRequest('list');$('userSubmissionsTab').classList.remove('hidden');if(!submissions.length){$('adminEntries').innerHTML='<div class="empty">No user submissions yet.</div>';return}$('adminEntries').innerHTML=submissions.map(x=>`<article class="entry"><h3>${safe(x.name)}</h3><p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'} · Submitted by ${safe(x.username)}</p><p>Level ID: <b>${safe(x.level_id)}</b></p><p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdps_name?'· GDPS: '+safe(x.gdps_name):''}</p><p>Noclip Accuracy: ${x.accuracy==null?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths==null?'Not provided':safe(x.deaths)}</p><p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?' · <a href="'+safe(x.raw_video)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p><p>Status: <b>${safe(x.status||'pending').toUpperCase()}</b></p><div class="tabs"><button type="button" class="small" data-review="accepted" data-id="${safe(x.id)}">Accepted</button><button type="button" class="small" data-review="rejected" data-id="${safe(x.id)}">Rejected</button></div></article>`).join('')}catch(err){$('adminEntries').innerHTML=`<div class="empty">${safe(err.message)}</div>`}}
-$('adminEntries').addEventListener('click',async e=>{const btn=e.target.closest('button[data-review]');if(!btn||!adminUnlocked)return;try{await adminRequest('review',{id:btn.dataset.id,status:btn.dataset.review});await renderAdminEntries();await renderEntries()}catch(err){alert(err.message)}});
-$('adminLock').onclick=()=>{adminUnlocked=false;adminPasswordMemory='';$('userSubmissionsTab').classList.add('hidden');$('adminPassword').value='';$('adminLoginMessage').innerHTML='';showView('adminView')};
+async function loadProfile(){
+ if(!currentUser){currentProfileData=null;return}
+ const {data,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+ if(error)throw error;
+ currentProfileData=data;
+}
 
-async function init(){fillCountrySelects();setMode('beat');const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;if(currentUser){try{await loadProfile()}catch(e){console.error(e)}}refreshAccount();await renderStatsAndRanks()}
+async function showView(id){
+ const target=$(id);
+ if(!target||!target.classList.contains('view'))return;
+ if(id==='userSubmissionsView'&&!adminUnlocked){
+  await showView('adminView');
+  return;
+ }
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id));
+ document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ if(id==='leaderboardView'||id==='countryView')await renderStatsAndRanks();
+ if(id==='settingsView')$('settingsCountry').value=currentProfileData?.country||'';
+ if(id==='adminView'&&!adminUnlocked)$('adminPassword').focus();
+ if(id==='userSubmissionsView')await renderAdminEntries();
+}
+
+function refreshAccount(){
+ const logged=!!currentUser;
+ $('guestActions').classList.toggle('hidden',logged);
+ $('userActions').classList.toggle('hidden',!logged);
+ $('accountStatus').textContent=logged?'Signed in':'You are browsing as a guest.';
+ $('welcome').textContent=logged?'👤 '+(currentProfileData?.username||'Member'):'';
+ renderEntries();
+}
+
+function showAuth(which){
+ authMode=which;
+ $('authPanel').classList.remove('hidden');
+ $('authTitle').textContent=which==='signup'?'Create your account':'Log in';
+ $('authSub').textContent=which==='signup'?'Create an account with a username and password.':'Log in with your username and password.';
+ $('confirmField').classList.toggle('hidden',which!=='signup');
+ $('signupCountryField').classList.toggle('hidden',which!=='signup');
+ $('authConfirm').required=which==='signup';
+ $('authUsername').required=true;
+ $('authUsername').parentElement.classList.remove('hidden');
+ $('authUsername').placeholder=which==='signup'?'Choose a username':'Your username';
+ $('authPassword').autocomplete=which==='signup'?'new-password':'current-password';
+ $('authSubmit').textContent=which==='signup'?'Create account':'Log in';
+ $('authMessage').innerHTML='';
+ $('authForm').reset();
+ $('authUsername').focus();
+}
+
+$('showSignup').onclick=()=>showAuth('signup');
+$('showLogin').onclick=()=>showAuth('login');
+$('cancelAuth').onclick=()=>$('authPanel').classList.add('hidden');
+
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const username=$('authUsername').value.trim(),password=$('authPassword').value;
+ try{
+  if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
+   setMessage($('authMessage'),'Use 3–24 letters, numbers, or underscores for your username.','err');
+   return;
+  }
+  const authEmail=username.toLowerCase()+'@accounts.the-mouse-list.invalid';
+  if(authMode==='signup'){
+   if(password!==$('authConfirm').value){
+    setMessage($('authMessage'),'The passwords do not match.','err');
+    return;
+   }
+   const {data,error}=await sb.auth.signUp({email:authEmail,password,options:{data:{username,country:$('signupCountry').value}}});
+   if(error)throw error;
+   if(!data.session){
+    setMessage($('authMessage'),'Account created, but automatic sign-in was not enabled. Ask the site owner to disable email confirmations in Supabase Auth settings.','ok');
+    return;
+   }
+  }else{
+   const {error}=await sb.auth.signInWithPassword({email:authEmail,password});
+   if(error)throw error;
+  }
+  const {data:{session}}=await sb.auth.getSession();
+  currentUser=session?.user||null;
+  if(currentUser)await loadProfile();
+  $('authPanel').classList.add('hidden');
+  refreshAccount();
+ }catch(err){
+  setMessage($('authMessage'),safe(err.message||'Account action failed.'),'err');
+ }
+});
+
+$('logout').onclick=async()=>{
+ await sb.auth.signOut();
+ currentUser=null;
+ currentProfileData=null;
+ adminUnlocked=false;
+ adminPasswordMemory='';
+ $('userSubmissionsTab').classList.add('hidden');
+ refreshAccount();
+};
+
+sb.auth.onAuthStateChange(async(_event,session)=>{
+ currentUser=session?.user||null;
+ try{
+  if(currentUser)await loadProfile();
+  else currentProfileData=null;
+  refreshAccount();
+ }catch(e){console.error(e)}
+});
+
+$('mainTabs').addEventListener('click',e=>{
+ const tab=e.target.closest('button.tab[data-view]');
+ if(!tab||!$('mainTabs').contains(tab))return;
+ e.preventDefault();
+ showView(tab.dataset.view).catch(err=>console.error('Could not open tab:',err));
+});
+
+$('saveCountry').onclick=async()=>{
+ if(!currentUser){
+  setMessage($('settingsMessage'),'Log in to change your country.','err');
+  return;
+ }
+ const {error}=await sb.from('profiles').update({country:$('settingsCountry').value}).eq('id',currentUser.id);
+ if(error){
+  setMessage($('settingsMessage'),safe(error.message),'err');
+  return;
+ }
+ await loadProfile();
+ setMessage($('settingsMessage'),'Country setting saved.','ok');
+ await renderStatsAndRanks();
+};
+
+function setMode(next){
+ mode=next;
+ const creating=mode==='create';
+ $('beatTab').classList.toggle('active',!creating);
+ $('createTab').classList.toggle('active',creating);
+ $('formTitle').textContent=creating?'Submit a created level':'Submit a beaten level';
+ $('formSub').textContent=creating?'Upload your level to the official servers or a GDPS and provide its ID.':'Any Geometry Dash level is allowed. Enter its level ID and proof links.';
+ $('hostField').classList.toggle('hidden',!creating);
+ $('categoryField').classList.toggle('hidden',creating);
+ updateGDPS();
+ $('submitMessage').innerHTML='';
+}
+
+function updateGDPS(){
+ const gdps=mode==='create'&&$('levelHost').value==='GDPS';
+ $('gdpsNameField').classList.toggle('hidden',!gdps);
+ $('gdpsLinkField').classList.toggle('hidden',!gdps);
+ $('gdpsName').required=gdps;
+ $('gdpsLink').required=gdps;
+}
+
+$('beatTab').onclick=()=>setMode('beat');
+$('createTab').onclick=()=>setMode('create');
+$('levelHost').onchange=updateGDPS;
+
+$('submissionForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!currentUser){
+  setMessage($('submitMessage'),'Please create an account or log in before submitting.','err');
+  $('authPanel').classList.remove('hidden');
+  return;
+ }
+ if(!$('submissionForm').reportValidity())return;
+ const accuracy=$('accuracy').value,deaths=$('deaths').value;
+ if(accuracy!==''&&Number(accuracy)!==100){
+  setMessage($('submitMessage'),'Noclip Accuracy must be exactly 100%. Values below 100% are rejected.','err');
+  return;
+ }
+ if(deaths!==''&&Number(deaths)!==0){
+  setMessage($('submitMessage'),'Noclip Deaths must be exactly 0. Values higher than 0 are rejected.','err');
+  return;
+ }
+ const item={
+  user_id:currentUser.id,
+  username:currentProfileData.username,
+  mode,
+  name:$('levelName').value.trim(),
+  level_id:$('levelId').value.trim(),
+  video:$('mainVideo').value.trim(),
+  raw_video:$('rawVideo').value.trim(),
+  accuracy:accuracy===''?null:Number(accuracy),
+  deaths:deaths===''?null:Number(deaths),
+  host:mode==='create'?$('levelHost').value:null,
+  category:mode==='beat'?$('category').value:null,
+  gdps_name:$('gdpsName').value.trim(),
+  gdps_link:$('gdpsLink').value.trim(),
+  status:'pending'
+ };
+ const {error}=await sb.from('submissions').insert(item);
+ if(error){
+  setMessage($('submitMessage'),safe(error.message),'err');
+  return;
+ }
+ setMessage($('submitMessage'),'Submission sent! It will appear publicly after moderator approval.','ok');
+ $('submissionForm').reset();
+ setMode(mode);
+});
+
+async function renderEntries(){
+ const {data,error}=await sb.from('submissions').select('*').eq('status','accepted').order('created_at',{ascending:false});
+ if(error){
+  $('entries').innerHTML='<div class="empty">Could not load the public list. Check the Supabase setup.</div>';
+  return;
+ }
+ const all=data||[];
+ $('submissionCount').textContent=all.length+' accepted submission'+(all.length===1?'':'s');
+ if(!all.length){
+  $('entries').innerHTML='<div class="empty">No accepted submissions yet. Log in and submit the first one!</div>';
+  return;
+ }
+ $('entries').innerHTML=all.map(x=>`<article class="entry"><h3>${safe(x.name)}</h3><p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'}</p><p>Level ID: <b>${safe(x.level_id)}</b> · Account: ${safe(x.username)}</p><p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdps_name?'· GDPS: '+safe(x.gdps_name):''}</p><p>Noclip Accuracy: ${x.accuracy==null?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths==null?'Not provided':safe(x.deaths)}</p><p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?' · <a href="'+safe(x.raw_video)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p><p>Status: <b>Accepted</b></p></article>`).join('');
+}
+
+async function renderStatsAndRanks(){
+ const [{data:profiles},{data:subs}]=await Promise.all([
+  sb.from('profiles').select('username,country'),
+  sb.from('submissions').select('username,mode').eq('status','accepted')
+ ]);
+ const ps=profiles||[],ss=subs||[],players={};
+ ps.forEach(u=>players[u.username.toLowerCase()]={username:u.username,country:u.country||'',total:0,beat:0,create:0});
+ ss.forEach(x=>{
+  const k=x.username.toLowerCase();
+  if(!players[k])players[k]={username:x.username,country:'',total:0,beat:0,create:0};
+  players[k].total++;
+  players[k][x.mode==='create'?'create':'beat']++;
+ });
+ const ranked=Object.values(players).sort((a,b)=>b.total-a.total||a.username.localeCompare(b.username));
+ $('statsGrid').innerHTML=[['Accounts',ps.length],['Total submissions',ss.length],['Beaten levels',ss.filter(x=>x.mode==='beat').length],['Created levels',ss.filter(x=>x.mode==='create').length]].map(([label,n])=>`<div class="stat-card"><strong>${n}</strong><span>${label}</span></div>`).join('');
+ $('playerRanks').innerHTML=ranked.length?ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(p.username)}</td><td>${p.total}</td><td>${p.beat}</td><td>${p.create}</td></tr>`).join(''):'<tr><td colspan="5">No players yet.</td></tr>';
+ const countries={};
+ ps.forEach(u=>{
+  if(u.country){
+   countries[u.country]??={country:u.country,players:0,submissions:0};
+   countries[u.country].players++;
+  }
+ });
+ ss.forEach(x=>{
+  const c=ps.find(u=>u.username.toLowerCase()===x.username.toLowerCase())?.country;
+  if(c){
+   countries[c]??={country:c,players:0,submissions:0};
+   countries[c].submissions++;
+  }
+ });
+ const rows=Object.values(countries).sort((a,b)=>b.submissions-a.submissions||b.players-a.players||a.country.localeCompare(b.country));
+ $('countryRanks').innerHTML=rows.length?rows.map((c,i)=>`<tr><td>${i+1}</td><td>${safe(c.country)}</td><td>${c.players}</td><td>${c.submissions}</td></tr>`).join(''):'<tr><td colspan="4">No country selections yet.</td></tr>';
+}
+
+async function adminRequest(action,extra={}){
+ const res=await fetch(SUPABASE_URL+'/functions/v1/admin-api',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'x-admin-password':adminPasswordMemory},
+  body:JSON.stringify({action,...extra})
+ });
+ const body=await res.json();
+ if(!res.ok)throw new Error(body.error||'Moderator request failed');
+ return body;
+}
+
+$('adminLoginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ adminPasswordMemory=$('adminPassword').value;
+ try{
+  await adminRequest('verify');
+  adminUnlocked=true;
+  $('adminLoginMessage').innerHTML='';
+  $('adminPassword').value='';
+  $('userSubmissionsTab').classList.remove('hidden');
+  showView('userSubmissionsView');
+ }catch(err){
+  adminPasswordMemory='';
+  adminUnlocked=false;
+  setMessage($('adminLoginMessage'),safe(err.message),'err');
+ }
+});
+
+async function renderAdminEntries(){
+ if(!adminUnlocked)return;
+ try{
+  const {submissions}=await adminRequest('list');
+  $('userSubmissionsTab').classList.remove('hidden');
+  if(!submissions.length){
+   $('adminEntries').innerHTML='<div class="empty">No user submissions yet.</div>';
+   return;
+  }
+  $('adminEntries').innerHTML=submissions.map(x=>`<article class="entry"><h3>${safe(x.name)}</h3><p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'} · Submitted by ${safe(x.username)}</p><p>Level ID: <b>${safe(x.level_id)}</b></p><p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdps_name?'· GDPS: '+safe(x.gdps_name):''}</p><p>Noclip Accuracy: ${x.accuracy==null?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths==null?'Not provided':safe(x.deaths)}</p><p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?' · <a href="'+safe(x.raw_video)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p><p>Status: <b>${safe(x.status||'pending').toUpperCase()}</b></p><div class="tabs"><button type="button" class="small" data-review="accepted" data-id="${safe(x.id)}">Accepted</button><button type="button" class="small" data-review="rejected" data-id="${safe(x.id)}">Rejected</button></div></article>`).join('');
+ }catch(err){
+  $('adminEntries').innerHTML=`<div class="empty">${safe(err.message)}</div>`;
+ }
+}
+
+$('adminEntries').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-review]');
+ if(!btn||!adminUnlocked)return;
+ try{
+  await adminRequest('review',{id:btn.dataset.id,status:btn.dataset.review});
+  await renderAdminEntries();
+  await renderEntries();
+ }catch(err){alert(err.message)}
+});
+
+$('adminLock').onclick=()=>{
+ adminUnlocked=false;
+ adminPasswordMemory='';
+ $('userSubmissionsTab').classList.add('hidden');
+ $('adminPassword').value='';
+ $('adminLoginMessage').innerHTML='';
+ showView('adminView');
+};
+
+async function init(){
+ fillCountrySelects();
+ setMode('beat');
+ const {data:{session}}=await sb.auth.getSession();
+ currentUser=session?.user||null;
+ if(currentUser){
+  try{await loadProfile()}catch(e){console.error(e)}
+ }
+ refreshAccount();
+ await renderStatsAndRanks();
+}
+
 init();
 </script>
 </body>

@@ -963,5 +963,89 @@ async function init(){
 
 init();
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // MAIN NAVIGATION TABS
+    const tabs = document.getElementById("mainTabs");
+
+    function openTab(id) {
+        const target = document.getElementById(id);
+        if (!target || !target.classList.contains("view")) return;
+
+        if (
+            id === "userSubmissionsView" &&
+            document.getElementById("userSubmissionsTab").classList.contains("hidden")
+        ) {
+            id = "adminView";
+        }
+
+        document.querySelectorAll("main .view").forEach(view => {
+            view.classList.toggle("hidden", view.id !== id);
+            view.classList.toggle("active-view", view.id === id);
+        });
+
+        tabs.querySelectorAll("[data-view]").forEach(button => {
+            button.classList.toggle("active", button.dataset.view === id);
+        });
+    }
+
+    tabs.addEventListener("click", function(event) {
+        const button = event.target.closest("[data-view]");
+        if (!button || !tabs.contains(button)) return;
+
+        event.preventDefault();
+        openTab(button.dataset.view);
+    });
+
+    window.openMouseListTab = openTab;
+
+    // LOGIN AND CREATE ACCOUNT BUTTONS
+    function openAuth(mode) {
+        const panel = document.getElementById("authPanel");
+
+        panel.classList.remove("hidden");
+
+        document.getElementById("authTitle").textContent =
+            mode === "login" ? "Log in" : "Create your account";
+
+        document.getElementById("authSub").textContent =
+            mode === "login"
+            ? "Log in with your username and password."
+            : "Create an account with a username and password.";
+
+        document.getElementById("confirmField").classList.toggle(
+            "hidden", mode !== "signup"
+        );
+
+        document.getElementById("signupCountryField").classList.toggle(
+            "hidden", mode !== "signup"
+        );
+
+        document.getElementById("authConfirm").required = mode === "signup";
+
+        document.getElementById("authSubmit").textContent =
+            mode === "login" ? "Log in" : "Create account";
+
+        document.getElementById("authForm").reset();
+
+        document.getElementById("authUsername").focus();
+    }
+
+    document.getElementById("showLogin").addEventListener("click", function() {
+        openAuth("login");
+    });
+
+    document.getElementById("showSignup").addEventListener("click", function() {
+        openAuth("signup");
+    });
+
+    document.getElementById("cancelAuth").addEventListener("click", function() {
+        document.getElementById("authPanel").classList.add("hidden");
+    });
+
+    openTab("submitView");
+});
+</script>
 </body>
 </html>

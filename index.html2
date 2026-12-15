@@ -1,0 +1,75 @@
+<style>
+.view {
+    display: none;
+}
+
+.view.active-view {
+    display: block;
+}
+
+#mainTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#mainTabs button {
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+#mainTabs button.active {
+    background: #393064;
+    border-color: #8776eb;
+}
+
+.hidden {
+    display: none !important;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = document.getElementById("mainTabs");
+
+    function openTab(viewId) {
+        const target = document.getElementById(viewId);
+
+        if (!target || !target.classList.contains("view")) {
+            return;
+        }
+
+        if (
+            viewId === "userSubmissionsView" &&
+            document.getElementById("userSubmissionsTab").classList.contains("hidden")
+        ) {
+            viewId = "adminView";
+        }
+
+        document.querySelectorAll("main .view").forEach(view => {
+            view.classList.toggle("active-view", view.id === viewId);
+            view.classList.toggle("hidden", view.id !== viewId);
+        });
+
+        tabs.querySelectorAll("button[data-view]").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.view === viewId
+            );
+        });
+    }
+
+    tabs.addEventListener("click", function (event) {
+        const button = event.target.closest("button[data-view]");
+
+        if (!button) return;
+
+        event.preventDefault();
+        openTab(button.dataset.view);
+    });
+
+    window.openMouseListTab = openTab;
+
+    openTab("submitView");
+});
+</script>

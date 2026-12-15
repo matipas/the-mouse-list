@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111329">
+<title>The Mouse List | Private Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<style>
+:root{--bg:#0b0e1d;--panel:#151a32;--panel2:#1d2442;--line:#343d64;--text:#f4f5ff;--muted:#aab2d1;--purple:#9b8cff;--green:#68dfac;--red:#ff8297}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#413576 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:24px 18px}header{text-align:center;padding-top:38px}h1{font-size:clamp(34px,7vw,56px);line-height:1.05;margin:8px 0}h1 span{color:var(--purple)}.muted,.sub{color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+.panel,.entry{background:linear-gradient(145deg,#191e38,#13182c);border:1px solid var(--line);border-radius:16px;padding:20px}.login{max-width:440px;margin:20px auto}
+input{width:100%;border:1px solid #3a4365;background:#0e1326;color:white;border-radius:10px;padding:12px;font:inherit;margin:7px 0 14px}
+button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);font-weight:750;cursor:pointer}button:hover{border-color:var(--purple)}button.primary{background:linear-gradient(100deg,#8b78ff,#6d91ff);border:0}button.good{border-color:#39796d;color:#b9ffe8}button.bad{border-color:#88475b;color:#ffd2dc}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab.active{background:#393064;border-color:#8776eb}.hidden{display:none!important}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.entry h3{margin:0 0 6px}.entry p{margin:5px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.entry a{color:#c6bcff}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.empty{padding:22px;text-align:center;border:1px dashed #465071;border-radius:13px;color:var(--muted);grid-column:1/-1}.message{padding:12px;border-radius:10px;margin:12px 0;font-size:13px}.err{background:#351c29;color:#ffe1e8}.ok{background:#15302d;color:#d7fff3}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar input{max-width:360px;margin:0}
+</style>
+</head>
+<body>
+<header><div class="muted">THE MOUSE LIST · PRIVATE MODERATION</div><h1>Admin <span>Panel</span></h1><p class="sub">Private tools for reviewing submissions, managing players, and moderating levels.</p></header>
+<main>
+ <div class="top"><div id="accountStatus" class="muted">Checking your account…</div><button id="logout" class="hidden">Log out</button></div>
+ <section id="loginPanel" class="panel login hidden">
+  <h2>Admin access</h2><p class="sub">Sign in to the <b>natipas</b> account, then enter the moderator password.</p>
+  <form id="loginForm"><label>Username</label><input id="username" autocomplete="username" required placeholder="natipas"><label>Account password</label><input id="accountPassword" type="password" autocomplete="current-password" required><button class="primary" type="submit">Log in</button></form>
+  <form id="unlockForm" class="hidden"><label>Moderator password</label><input id="adminPassword" type="password" autocomplete="off" required><button class="primary" type="submit">Unlock admin panel</button></form>
+  <div id="loginMessage" aria-live="polite"></div>
+ </section>
+ <section id="adminArea" class="hidden">
+  <div class="top"><div><b>Admin tools</b><div class="muted">Signed in as natipas</div></div><button id="lock">Lock admin panel</button></div>
+  <div class="tabs" id="adminTabs">
+   <button class="tab active" data-pane="pending">Submissions</button>
+   <button class="tab" data-pane="accepted">Accepted submissions</button>
+   <button class="tab" data-pane="rejected">Rejected submissions</button>
+   <button class="tab" data-pane="players">Players</button>
+   <button class="tab" data-pane="banned">Banned players</button>
+   <button class="tab" data-pane="levels">Levels</button>
+   <button class="tab" data-pane="deleted">Deleted levels</button>
+  </div>
+  <section id="pane-pending"><p class="sub">New submissions waiting for your decision.</p><div id="pendingList" class="list"></div></section>
+  <section id="pane-accepted" class="hidden"><p class="sub">Accepted submissions. You can reject them later.</p><div id="acceptedList" class="list"></div></section>
+  <section id="pane-rejected" class="hidden"><p class="sub">Rejected submissions. You can accept them later.</p><div id="rejectedList" class="list"></div></section>
+  <section id="pane-players" class="hidden"><div class="toolbar"><input id="playerSearch" placeholder="Search players…"></div><div id="playersList" class="list"></div></section>
+  <section id="pane-banned" class="hidden"><div class="toolbar"><input id="bannedSearch" placeholder="Search banned players…"></div><div id="bannedList" class="list"></div></section>
+  <section id="pane-levels" class="hidden"><p class="sub">Accepted levels visible on The Mouse List. Delete hides a level from the public list.</p><div id="levelsList" class="list"></div></section>
+  <section id="pane-deleted" class="hidden"><p class="sub">Deleted levels can be restored to the public list.</p><div id="deletedList" class="list"></div></section>
+  <div id="adminMessage" aria-live="polite"></div>
+ </section>
+</main>
+<script>
+const firebaseConfig={apiKey:"AIzaSyCx-tGXTOgKj-DaR2Bp-fHQeqoh0wCrsMc",authDomain:"the-mouse-list.firebaseapp.com",projectId:"the-mouse-list",storageBucket:"the-mouse-list.firebasestorage.app",messagingSenderId:"673948631818",appId:"1:673948631818:web:cc68f059ed52ab4bdf30f3",measurementId:"G-X4NX4HC0N2"};
+const ADMIN_API_URL="https://europe-west1-the-mouse-list.cloudfunctions.net/adminApi";
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),$=id=>document.getElementById(id);
+let passwordMemory="",unlocked=false,cache={submissions:[],players:[]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(el,text,type="err"){el.innerHTML=text?`<div class="message ${type}">${esc(text)}</div>`:"";}
+function usernameEmail(u){return u.trim().toLowerCase()+"@accounts.the-mouse-list.invalid";}
+async function api(action,extra={}){const token=await auth.currentUser.getIdToken(true);const r=await fetch(ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"x-admin-password":passwordMemory},body:JSON.stringify({action,...extra})});const data=await r.json();if(!r.ok)throw Error(data.error||"Admin request failed");return data;}
+function openPane(name){if(!unlocked)return;document.querySelectorAll('[id^="pane-"]').forEach(x=>x.classList.toggle("hidden",x.id!=="pane-"+name));document.querySelectorAll("[data-pane]").forEach(b=>b.classList.toggle("active",b.dataset.pane===name));}
+$("adminTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pane]");if(b){openPane(b.dataset.pane);}});
+function links(x){return `<p><a href="${esc(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?` · <a href="${esc(x.raw_video)}" target="_blank" rel="noopener">Raw footage</a>`:" · No raw footage"}</p>`;}
+function submissionCard(x,where){const target=where==="pending"?"accepted":where==="accepted"?"rejected":"accepted";const label=where==="pending"?"Accept":where==="accepted"?"Reject":"Accept";return `<article class="entry"><h3>${esc(x.name)}</h3><p>${x.mode==="beat"?"🏆 Beaten level":"🧱 Created level"} · by ${esc(x.username)}</p><p>Level ID: <b>${esc(x.level_id)}</b></p><p>${esc(x.mode==="create"?x.host:x.category||"")}${x.gdps_name?" · GDPS: "+esc(x.gdps_name):""}</p><p>Noclip accuracy: ${x.accuracy==null?"Not provided":esc(x.accuracy)+"%"} · deaths: ${x.deaths==null?"Not provided":esc(x.deaths)}</p>${links(x)}<p>Status: <b>${esc(x.status||"pending")}</b></p><div class="actions"><button class="${target==="accepted"?"good":"bad"}" data-review="${target}" data-id="${esc(x.id)}">${label}</button></div></article>`;}
+function cards(id,items,html,empty){$(id).innerHTML=items.length?items.map(html).join(""):`<div class="empty">${empty}</div>`;}
+async function loadAll(){const [s,p,l]=await Promise.all([api("list"),api("listPlayers"),api("listLevels")]);cache.submissions=s.submissions||[];cache.players=p.players||[];cache.levels=l.levels||[];renderAll();}
+function renderAll(){
+ for(const status of ["pending","accepted","rejected"]){const items=cache.submissions.filter(x=>(x.status||"pending")===status);cards(status+"List",items,x=>submissionCard(x,status),"No "+status+" submissions.");}
+ const player=(p,banned)=>`<article class="entry"><h3>${esc(p.username)}</h3><p>${esc(p.country||"Country not set")}</p><p>${Number(p.acceptedCount||0)} accepted · ${Number(p.totalCount||0)} total submissions</p><div class="actions"><button data-ban="${esc(p.uid)}" data-value="${!banned}">${banned?"Unban player":"Ban player"}</button></div></article>`;
+ const q=$("playerSearch").value.toLowerCase(),bq=$("bannedSearch").value.toLowerCase();
+ cards("playersList",cache.players.filter(p=>!p.banned&&p.username.toLowerCase().includes(q)),p=>player(p,false),"No matching players.");
+ cards("bannedList",cache.players.filter(p=>p.banned&&p.username.toLowerCase().includes(bq)),p=>player(p,true),"No banned players.");
+ cards("levelsList",cache.levels.filter(x=>!x.deleted),x=>levelCard(x,false),"No accepted levels.");
+ cards("deletedList",cache.levels.filter(x=>x.deleted),x=>levelCard(x,true),"No deleted levels.");
+}
+function levelCard(x,deleted){return `<article class="entry"><h3>${esc(x.name)}</h3><p>Level ID: ${esc(x.level_id)} · ${esc(x.username)}</p>${links(x)}<div class="actions"><button data-level="${esc(x.id)}" data-deleted="${!deleted}">${deleted?"Recover level":"Delete level"}</button></div></article>`;}
+$("adminArea").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;try{if(b.dataset.review){await api("review",{id:b.dataset.id,status:b.dataset.review});await loadAll();msg($("adminMessage"),"Submission updated.","ok");}else if(b.dataset.ban){await api("setBan",{uid:b.dataset.ban,banned:b.dataset.value==="true"});await loadAll();msg($("adminMessage"),"Player status updated.","ok");}else if(b.dataset.level){await api("setLevelDeleted",{id:b.dataset.level,deleted:b.dataset.deleted==="true"});await loadAll();msg($("adminMessage"),"Level updated.","ok");}}catch(err){msg($("adminMessage"),err.message);}});
+$("playerSearch").addEventListener("input",renderAll);$("bannedSearch").addEventListener("input",renderAll);
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();msg($("loginMessage"),"");const u=$("username").value.trim();if(u!=="natipas"){msg($("loginMessage"),"Only the natipas account can access this panel.");return;}try{await auth.signInWithEmailAndPassword(usernameEmail(u),$("accountPassword").value);$("loginForm").classList.add("hidden");$("unlockForm").classList.remove("hidden");$("accountStatus").textContent="Signed in as natipas. Enter the moderator password."; $("logout").classList.remove("hidden");}catch(err){msg($("loginMessage"),err.message);}});
+$("unlockForm").addEventListener("submit",async e=>{e.preventDefault();passwordMemory=$("adminPassword").value;try{await api("verify");unlocked=true;$("loginPanel").classList.add("hidden");$("adminArea").classList.remove("hidden");await loadAll();openPane("pending");msg($("adminMessage"),"Admin panel unlocked.","ok");}catch(err){passwordMemory="";msg($("loginMessage"),err.message);}});
+$("lock").onclick=()=>{unlocked=false;passwordMemory="";$("adminArea").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("unlockForm").reset();$("unlockForm").classList.remove("hidden");$("loginForm").classList.add("hidden");$("accountStatus").textContent="Signed in as natipas · Admin panel locked.";};
+$("logout").onclick=async()=>{passwordMemory="";unlocked=false;await auth.signOut();$("adminArea").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").classList.remove("hidden");$("unlockForm").classList.add("hidden");$("logout").classList.add("hidden");$("accountStatus").textContent="Signed out.";};
+auth.onAuthStateChanged(user=>{if(!user){$("loginPanel").classList.remove("hidden");$("loginForm").classList.remove("hidden");$("unlockForm").classList.add("hidden");$("accountStatus").textContent="Not signed in.";}});
+</script>
+</body></html>

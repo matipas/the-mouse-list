@@ -1047,5 +1047,61 @@ document.addEventListener("DOMContentLoaded", function () {
     openTab("submitView");
 });
 </script>
+
+<style>
+main .view {
+    display: none !important;
+}
+
+main .view:not(.hidden) {
+    display: block !important;
+}
+
+#mainTabs button {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+</style>
+
+<script>
+(function () {
+    function openTab(id) {
+        const view = document.getElementById(id);
+
+        if (!view || !view.classList.contains("view")) return;
+
+        if (
+            id === "userSubmissionsView" &&
+            document.getElementById("userSubmissionsTab").classList.contains("hidden")
+        ) {
+            id = "adminView";
+        }
+
+        document.querySelectorAll("main .view").forEach(function (v) {
+            v.classList.toggle("hidden", v.id !== id);
+        });
+
+        document.querySelectorAll("#mainTabs button[data-view]").forEach(function (b) {
+            b.classList.toggle("active", b.dataset.view === id);
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("#mainTabs button[data-view]");
+
+        if (!button) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        openTab(button.dataset.view);
+    }, true);
+
+    window.openMouseListTab = openTab;
+})();
+</script>
+  
 </body>
 </html>

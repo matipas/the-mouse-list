@@ -1,290 +1,218 @@
+import { initializeApp, cert, getApps } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
-import { getStore } from "@netlify/blobs";
-import {
-  createHmac,
-  timingSafeEqual,
-  randomUUID
-} from "node:crypto";
+let app;
 
-const store = getStore("mouse-list-data");
+function getFirebase() {
+  if (!app) {
+    const serviceAccount = JSON.parse(
+      process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+    );
 
-const ADMIN_USERNAME = "natipas";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json"
-};
-
-function response(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: corsHeaders
-  });
-}
-
-function createToken() {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-
-  if (!secret) {
-    throw new Error("ADMIN_SESSION_SECRET is missing");
+    app = getApps().length
+      ? getApps()[0]
+      : initializeApp({ credential: cert(serviceAccount) });
   }
 
-  const payload = Buffer.from(JSON.stringify({
-    username: ADMIN_USERNAME,
-    expires: Date.now() + 24 * 60 * 60 * 1000
-  })).toString("base64url");
-
-  const signature = createHmac("sha256", secret)
-    .update(payload)
-    .digest("base64url");
-
-  return `${payload}.${signature}`;
+  return {
+    auth: getAuth(app),
+    db: getFirestore(app)
+  };
 }
 
-function verifyToken(token) {
+export const handler = async (event) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-admin-password",
+    "Access-Control-Allow-Methods": "POST, OPTIONS"
+  };
+
+  const reply = (statusCode, data) => ({
+    statusCode,
+    headers,
+    body: JSON.stringify(data)
+  });
+
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers, body: "" };
+  }
+
+  if (event.httpMethod !== "POST") {
+    return reply(405, { error: "Method not allowed." });
+  }
+
   try {
-    const secret = process.env.ADMIN_SESSION_SECRET;
+    if (
+      !process.env.ADMIN_PASSWORD ||
+      !process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+    ) {
+      return reply(500, {
+        error: "Netlify environment variables are missing."
+      });
+    }
 
-    if (!secret || !token) return false;
+    const { auth, db } = getFirebase();
 
-    const parts = token.split(".");
-    if (parts.length !== 2) return false;
+    const authHeader =
+      event.headers.authorization ||
+      event.headers.Authorization ||
+      "";
 
-    const [payload, signature] = parts;
+    const match = authHeader.match(/^Bearer (.+)$/);
 
-    const expected = createHmac("sha256", secret)
-      .update(payload)
-      .digest();
+    if (!match) {
+      return reply(401, { error: "Please log in first." });
+    }
 
-    const received = Buffer.from(signature, "base64url");
+    const decoded = await auth.verifyIdToken(match[1]);
+
+    const profileRef = db.collection("profiles").doc(decoded.uid);
+    const profile = await profileRef.get();
 
     if (
-      received.length !== expected.length ||
-      !timingSafeEqual(received, expected)
+      !profile.exists ||
+      String(profile.data().username || "").toLowerCase() !== "natipas"
     ) {
-      return false;
-    }
-
-    const data = JSON.parse(
-      Buffer.from(payload, "base64url").toString()
-    );
-
-    return (
-      data.username === ADMIN_USERNAME &&
-      data.expires > Date.now()
-    );
-  } catch {
-    return false;
-  }
-}
-
-async function getSubmissions() {
-  const result = await store.list({
-    prefix: "submissions/"
-  });
-
-  const submissions = [];
-
-  for (const blob of result.blobs) {
-    const item = await store.get(blob.key, {
-      type: "json"
-    });
-
-    if (item) submissions.push(item);
-  }
-
-  return submissions;
-}
-
-async function getLevels() {
-  const result = await store.list({
-    prefix: "levels/"
-  });
-
-  const levels = [];
-
-  for (const blob of result.blobs) {
-    const item = await store.get(blob.key, {
-      type: "json"
-    });
-
-    if (item) levels.push(item);
-  }
-
-  return levels;
-}
-
-export default async (request) => {
-  if (request.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: corsHeaders
-    });
-  }
-
-  if (request.method !== "POST") {
-    return response({
-      success: false,
-      error: "Method not allowed"
-    }, 405);
-  }
-
-  try {
-    const body = await request.json();
-    const { action } = body;
-
-    // ADMIN LOGIN
-    if (action === "login") {
-      const password = body.password;
-
-      if (
-        !process.env.ADMIN_PASSWORD ||
-        password !== process.env.ADMIN_PASSWORD
-      ) {
-        return response({
-          success: false,
-          error: "Incorrect password"
-        }, 401);
-      }
-
-      return response({
-        success: true,
-        username: ADMIN_USERNAME,
-        token: createToken()
+      return reply(403, {
+        error: "Only the natipas owner account can use this panel."
       });
     }
 
-    // PUBLIC SUBMISSION
-    if (action === "submit") {
-      const submission = body.submission;
+    const suppliedPassword =
+      event.headers["x-admin-password"] ||
+      event.headers["X-Admin-Password"];
 
-      if (
-        !submission ||
-        !submission.levelId ||
-        !String(submission.levelId).trim()
-      ) {
-        return response({
-          success: false,
-          error: "A level ID is required"
-        }, 400);
-      }
+    if (suppliedPassword !== process.env.ADMIN_PASSWORD) {
+      return reply(403, { error: "Incorrect moderator password." });
+    }
 
-      const id = randomUUID();
+    const body = JSON.parse(event.body || "{}");
+    const { action, id, status, uid, banned } = body;
 
-      const newSubmission = {
-        ...submission,
-        id,
-        status: "pending",
-        submittedAt: new Date().toISOString()
-      };
+    if (action === "verify") {
+      return reply(200, { ok: true });
+    }
 
-      await store.setJSON(
-        `submissions/${id}`,
-        newSubmission
-      );
+    if (action === "list") {
+      const snap = await db.collection("submissions")
+        .orderBy("createdAt", "desc")
+        .get();
 
-      return response({
-        success: true,
-        message: "Submission received!",
-        submission: newSubmission
+      return reply(200, {
+        submissions: snap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }))
       });
     }
 
-    // VERIFY ADMIN SESSION
-    const authorization = request.headers.get("Authorization");
-    const token = authorization?.startsWith("Bearer ")
-      ? authorization.slice(7)
-      : null;
-
-    if (!verifyToken(token)) {
-      return response({
-        success: false,
-        error: "Unauthorized"
-      }, 401);
-    }
-
-    // GET ALL SUBMISSIONS
-    if (action === "listSubmissions") {
-      const submissions = await getSubmissions();
-
-      return response({
-        success: true,
-        submissions
-      });
-    }
-
-    // ACCEPT OR REJECT SUBMISSION
     if (action === "review") {
-      const { id } = body;
-      const decision = body.status || body.decision;
-
-      if (!id || !["accepted", "rejected"].includes(decision)) {
-        return response({
-          success: false,
-          error: "Invalid submission ID or decision"
-        }, 400);
+      if (
+        typeof id !== "string" ||
+        !["accepted", "rejected"].includes(status)
+      ) {
+        return reply(400, { error: "Invalid review request." });
       }
 
-      const key = `submissions/${id}`;
+      const ref = db.collection("submissions").doc(id);
+      const doc = await ref.get();
 
-      const submission = await store.get(key, {
-        type: "json"
+      if (!doc.exists) {
+        return reply(404, { error: "Submission not found." });
+      }
+
+      await ref.update({
+        status,
+        reviewedAt: FieldValue.serverTimestamp(),
+        reviewedBy: decoded.uid
       });
 
-      if (!submission) {
-        return response({
-          success: false,
-          error: "Submission not found"
-        }, 404);
-      }
-
-      const updatedSubmission = {
-        ...submission,
-        status: decision,
-        reviewedAt: new Date().toISOString()
-      };
-
-      await store.setJSON(key, updatedSubmission);
-
-      if (decision === "accepted") {
-        await store.setJSON(
-          `levels/${id}`,
-          updatedSubmission
-        );
-      } else {
-        await store.delete(`levels/${id}`);
-      }
-
-      return response({
-        success: true,
-        message: `Submission ${decision}`,
-        submission: updatedSubmission
-      });
+      return reply(200, { ok: true });
     }
 
-    // PUBLIC ACCEPTED LEVELS
-    if (action === "listLevels") {
-      const levels = await getLevels();
+    if (action === "listPlayers" || action === "players") {
+      const snap = await db.collection("profiles").get();
 
-      return response({
-        success: true,
-        levels
-      });
+      const players = snap.docs.map(doc => ({
+        uid: doc.id,
+        username: doc.data().username || "Unknown player",
+        country: doc.data().country || "",
+        banned: doc.data().banned === true
+      }));
+
+      players.sort((a, b) => a.username.localeCompare(b.username));
+
+      return reply(200, { players });
     }
 
-    return response({
-      success: false,
-      error: "Unknown action"
-    }, 400);
+    if (action === "setBan") {
+      if (typeof uid !== "string" || typeof banned !== "boolean") {
+        return reply(400, {
+          error: "Invalid player moderation request."
+        });
+      }
+
+      const ref = db.collection("profiles").doc(uid);
+      const player = await ref.get();
+
+      if (!player.exists) {
+        return reply(404, { error: "Player not found." });
+      }
+
+      if (
+        String(player.data().username || "").toLowerCase() === "natipas"
+      ) {
+        return reply(400, { error: "The owner cannot be banned." });
+      }
+
+      await ref.update({
+        banned,
+        banUpdatedAt: FieldValue.serverTimestamp()
+      });
+
+      return reply(200, { ok: true });
+    }
+
+    if (action === "deleteLevel" || action === "restoreLevel") {
+      if (typeof id !== "string") {
+        return reply(400, { error: "Invalid level ID." });
+      }
+
+      const ref = db.collection("submissions").doc(id);
+      const doc = await ref.get();
+
+      if (!doc.exists) {
+        return reply(404, { error: "Level not found." });
+      }
+
+      const deleting = action === "deleteLevel";
+      const expected = deleting ? "accepted" : "deleted";
+      const next = deleting ? "deleted" : "accepted";
+
+      if ((doc.data().status || "pending") !== expected) {
+        return reply(409, {
+          error: "Level status has changed. Refresh and try again."
+        });
+      }
+
+      await ref.update({
+        status: next,
+        moderatedAt: FieldValue.serverTimestamp(),
+        moderatedBy: decoded.uid
+      });
+
+      return reply(200, { ok: true });
+    }
+
+    return reply(400, { error: "Unknown admin action." });
 
   } catch (error) {
     console.error("Admin API error:", error);
 
-    return response({
-      success: false,
-      error: "Internal server error"
-    }, 500);
+    return reply(500, {
+      error: "Admin request failed. Check your Netlify function logs."
+    });
   }
 };

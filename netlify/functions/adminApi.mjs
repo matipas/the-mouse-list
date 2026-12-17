@@ -8,96 +8,140 @@ import {
 
 const store = getStore("mouse-list-data");
 
-const SECRET = process.env.ADMIN_SESSION_SECRET;
-const PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_USERNAME = "natipas";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json"
+};
 
 function response(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json"
-    }
+    headers: corsHeaders
   });
 }
 
 function createToken() {
-  const payload = Buffer.from(
-    JSON.stringify({
-      admin: "natipas",
-      expires: Date.now() + 86400000
-    })
-  ).toString("base64url");
+  const secret = process.env.ADMIN_SESSION_SECRET;
 
-  const signature = createHmac("sha256", SECRET)
+  if (!secret) {
+    throw new Error("ADMIN_SESSION_SECRET is missing");
+  }
+
+  const payload = Buffer.from(JSON.stringify({
+    username: ADMIN_USERNAME,
+    expires: Date.now() + 24 * 60 * 60 * 1000
+  })).toString("base64url");
+
+  const signature = createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
 
   return `${payload}.${signature}`;
 }
 
-function verifyToken(req) {
-  if (!SECRET) return false;
-
-  const token = (req.headers.get("authorization") || "")
-    .replace("Bearer ", "");
-
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-
-  const expected = createHmac("sha256", SECRET)
-    .update(parts[0])
-    .digest();
-
-  let actual;
-
+function verifyToken(token) {
   try {
-    actual = Buffer.from(parts[1], "base64url");
-  } catch {
-    return false;
-  }
+    const secret = process.env.ADMIN_SESSION_SECRET;
 
-  if (
-    actual.length !== expected.length ||
-    !timingSafeEqual(actual, expected)
-  ) return false;
+    if (!secret || !token) return false;
 
-  try {
+    const parts = token.split(".");
+    if (parts.length !== 2) return false;
+
+    const [payload, signature] = parts;
+
+    const expected = createHmac("sha256", secret)
+      .update(payload)
+      .digest();
+
+    const received = Buffer.from(signature, "base64url");
+
+    if (
+      received.length !== expected.length ||
+      !timingSafeEqual(received, expected)
+    ) {
+      return false;
+    }
+
     const data = JSON.parse(
-      Buffer.from(parts[0], "base64url").toString()
+      Buffer.from(payload, "base64url").toString()
     );
 
-    return data.admin === "natipas" &&
-      data.expires > Date.now();
+    return (
+      data.username === ADMIN_USERNAME &&
+      data.expires > Date.now()
+    );
   } catch {
     return false;
   }
 }
 
-export default async (req) => {
-  if (req.method !== "POST") {
-    return response({ error: "Method not allowed" }, 405);
+async function getSubmissions() {
+  const result = await store.list({
+    prefix: "submissions/"
+  });
+
+  const submissions = [];
+
+  for (const blob of result.blobs) {
+    const item = await store.get(blob.key, {
+      type: "json"
+    });
+
+    if (item) submissions.push(item);
   }
 
-  if (!PASSWORD || !SECRET) {
+  return submissions;
+}
+
+async function getLevels() {
+  const result = await store.list({
+    prefix: "levels/"
+  });
+
+  const levels = [];
+
+  for (const blob of result.blobs) {
+    const item = await store.get(blob.key, {
+      type: "json"
+    });
+
+    if (item) levels.push(item);
+  }
+
+  return levels;
+}
+
+export default async (request) => {
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: corsHeaders
+    });
+  }
+
+  if (request.method !== "POST") {
     return response({
-      error: "Backend environment variables are missing."
-    }, 500);
+      success: false,
+      error: "Method not allowed"
+    }, 405);
   }
 
   try {
-    const body = await req.json();
-    const action = body.action;
+    const body = await request.json();
+    const { action } = body;
 
     // ADMIN LOGIN
     if (action === "login") {
-      const supplied = Buffer.from(
-        String(body.password || "")
-      );
-      const correct = Buffer.from(PASSWORD);
+      const password = body.password;
 
       if (
-        supplied.length !== correct.length ||
-        !timingSafeEqual(supplied, correct)
+        !process.env.ADMIN_PASSWORD ||
+        password !== process.env.ADMIN_PASSWORD
       ) {
         return response({
           success: false,
@@ -107,8 +151,8 @@ export default async (req) => {
 
       return response({
         success: true,
-        token: createToken(),
-        username: "natipas"
+        username: ADMIN_USERNAME,
+        token: createToken()
       });
     }
 
@@ -118,18 +162,18 @@ export default async (req) => {
 
       if (
         !submission ||
-        typeof submission !== "object" ||
-        Array.isArray(submission) ||
-        !submission.levelId
+        !submission.levelId ||
+        !String(submission.levelId).trim()
       ) {
         return response({
-          error: "A valid level ID is required."
+          success: false,
+          error: "A level ID is required"
         }, 400);
       }
 
       const id = randomUUID();
 
-      const saved = {
+      const newSubmission = {
         ...submission,
         id,
         status: "pending",
@@ -138,104 +182,100 @@ export default async (req) => {
 
       await store.setJSON(
         `submissions/${id}`,
-        saved
+        newSubmission
       );
 
       return response({
         success: true,
         message: "Submission received!",
-        id
+        submission: newSubmission
       });
     }
 
-    // ALL OTHER ACTIONS REQUIRE ADMIN LOGIN
-    if (!verifyToken(req)) {
+    // VERIFY ADMIN SESSION
+    const authorization = request.headers.get("Authorization");
+    const token = authorization?.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : null;
+
+    if (!verifyToken(token)) {
       return response({
+        success: false,
         error: "Unauthorized"
       }, 401);
     }
 
-    // GET SUBMISSIONS
+    // GET ALL SUBMISSIONS
     if (action === "listSubmissions") {
-      const { blobs } = await store.list({
-        prefix: "submissions/"
-      });
-
-      const submissions = await Promise.all(
-        blobs.map(item =>
-          store.get(item.key, { type: "json" })
-        )
-      );
+      const submissions = await getSubmissions();
 
       return response({
         success: true,
-        submissions: submissions.filter(Boolean)
+        submissions
       });
     }
 
     // ACCEPT OR REJECT SUBMISSION
     if (action === "review") {
-      const { id, decision } = body;
+      const { id } = body;
+      const decision = body.status || body.decision;
 
-      if (
-        typeof id !== "string" ||
-        !["accepted", "rejected"].includes(decision)
-      ) {
+      if (!id || !["accepted", "rejected"].includes(decision)) {
         return response({
-          error: "Invalid review request"
+          success: false,
+          error: "Invalid submission ID or decision"
         }, 400);
       }
 
       const key = `submissions/${id}`;
-      const submission = await store.get(
-        key,
-        { type: "json" }
-      );
+
+      const submission = await store.get(key, {
+        type: "json"
+      });
 
       if (!submission) {
         return response({
+          success: false,
           error: "Submission not found"
         }, 404);
       }
 
-      submission.status = decision;
-      submission.reviewedAt = new Date().toISOString();
+      const updatedSubmission = {
+        ...submission,
+        status: decision,
+        reviewedAt: new Date().toISOString()
+      };
 
-      await store.setJSON(key, submission);
-
-      const levelKey = `levels/${id}`;
+      await store.setJSON(key, updatedSubmission);
 
       if (decision === "accepted") {
-        await store.setJSON(levelKey, submission);
+        await store.setJSON(
+          `levels/${id}`,
+          updatedSubmission
+        );
       } else {
-        await store.delete(levelKey);
+        await store.delete(`levels/${id}`);
       }
 
       return response({
         success: true,
-        message: `Submission ${decision}`
+        message: `Submission ${decision}`,
+        submission: updatedSubmission
       });
     }
 
     // PUBLIC ACCEPTED LEVELS
     if (action === "listLevels") {
-      const { blobs } = await store.list({
-        prefix: "levels/"
-      });
-
-      const levels = await Promise.all(
-        blobs.map(item =>
-          store.get(item.key, { type: "json" })
-        )
-      );
+      const levels = await getLevels();
 
       return response({
         success: true,
-        levels: levels.filter(Boolean)
+        levels
       });
     }
 
     return response({
+      success: false,
       error: "Unknown action"
     }, 400);
 
@@ -243,6 +283,7 @@ export default async (req) => {
     console.error("Admin API error:", error);
 
     return response({
+      success: false,
       error: "Internal server error"
     }, 500);
   }

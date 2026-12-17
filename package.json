@@ -1,8 +1,10 @@
+
 {
   "name": "the-mouse-list",
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@netlify/blobs": "^10.0.0"
+    "@netlify/blobs": "^10.0.0",
+    "firebase-admin": "^13.0.0"
   }
 }

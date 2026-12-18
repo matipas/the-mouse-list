@@ -1,219 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111329">
+<title>The Mouse List | Geometry Dash</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#0b0e1d;--panel:#151a32;--panel2:#1d2442;--line:#343d64;--text:#f4f5ff;--muted:#aab2d1;--purple:#9b8cff;--cyan:#62e6dc;--green:#68dfac;--red:#ff8297}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#413576 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:35px 18px 22px;text-align:center}
+.brand{display:inline-flex;gap:9px;align-items:center;color:#d9d4ff;font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#332b62;border:1px solid #6c5cc0;font-size:20px}
+h1{font-size:clamp(39px,8vw,68px);line-height:1.02;letter-spacing:-.06em;margin:15px 0 9px}
+h1 span{color:var(--purple)}
+.intro{max-width:680px;margin:auto;color:var(--muted)}
+main{max-width:1040px;margin:auto;padding:0 18px 55px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0 18px}
+.status{font-size:13px;color:var(--muted)}
+.account-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);font-weight:750;cursor:pointer}
+button:hover{border-color:var(--purple);filter:brightness(1.12)}
+button.primary{background:linear-gradient(100deg,#8b78ff,#6d91ff);border:0;color:white}
+button.small{font-size:12px;padding:7px 10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 15px}
+.tab.active{background:#393064;border-color:#8776eb}
+.panel{background:linear-gradient(145deg,#191e38,#13182c);border:1px solid var(--line);border-radius:18px;padding:clamp(17px,4vw,27px)}
+.panel h2{margin:0 0 4px;font-size:23px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.full{grid-column:1/-1}
+label{font-size:13px;font-weight:750;color:#e5e8fb}
+input,select,textarea{width:100%;border:1px solid #3a4365;background:#0e1326;color:white;border-radius:10px;padding:12px 13px;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #9b8cff55;border-color:var(--purple)}
+input::placeholder{color:#7d86a6}
+.hint{font-size:12px;color:var(--muted)}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:17px 0 0}
+legend{padding:0 6px;font-size:13px;font-weight:850;color:#ded9ff}
+.choice{display:flex;align-items:flex-start;gap:9px;margin:9px 0;font-size:13px;color:#d6dbef}
+.choice input,.check input{width:auto;margin:3px 0 0;accent-color:var(--purple)}
+.check{display:flex;align-items:flex-start;gap:9px;color:#d3d9ef;font-size:13px;margin:15px 0}
+.submit{margin-top:17px}
+.message{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:13px}
+.ok{background:#15302d;border:1px solid #39796d;color:#d7fff3}
+.err{background:#351c29;border:1px solid #88475b;color:#ffe1e8}
+.hidden{display:none!important}
+.notice{margin:18px 0;padding:13px 15px;background:#191e37;border:1px solid #3b4268;border-radius:13px;color:#cbd1ed;font-size:13px}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:17px 0 28px}
+.rule{background:#171d33;border:1px solid var(--line);border-radius:13px;padding:14px}
+.rule b{display:block;margin-bottom:4px}
+.rule p{margin:0;color:var(--muted);font-size:13px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:27px 0 12px}
+.sectionhead h2{font-size:21px;margin:0}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:11px}
+.entry{background:#171d33;border:1px solid var(--line);border-radius:13px;padding:14px;overflow-wrap:anywhere}
+.entry h3{margin:0 0 5px;font-size:17px}
+.entry p{margin:3px 0;color:var(--muted);font-size:12px}
+.entry a{color:#bcb2ff}
+.empty{padding:22px;text-align:center;border:1px dashed #465071;border-radius:13px;color:var(--muted);grid-column:1/-1}
+.authbox{max-width:460px;margin:0 auto}
+.authbox .grid{grid-template-columns:1fr}
+.profilepill{font-size:13px;color:#d7d1ff;background:#262247;border:1px solid #51458d;padding:8px 11px;border-radius:99px}
+footer{text-align:center;color:#7883a5;padding:20px;font-size:12px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 25px}
+.stat-card{background:#171d33;border:1px solid var(--line);border-radius:13px;padding:16px}
+.stat-card strong{display:block;font-size:28px;line-height:1.2;color:#d9d4ff}
+.stat-card span{font-size:12px;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+.leader-table{width:100%;border-collapse:collapse;min-width:520px;background:#171d33}
+.leader-table th,.leader-table td{text-align:left;padding:12px 14px;border-bottom:1px solid #303858;font-size:13px}
+.leader-table th{color:#d9d4ff;background:#202644}
+.leader-table td{color:#dce1f5}
+.leader-table tr:last-child td{border-bottom:0}
+.settings-panel{max-width:520px}
+@media(max-width:620px){
+ .grid,.rules{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .tabs{display:grid;grid-template-columns:1fr 1fr}
+ .tab{padding:10px 8px}
+}
+main .view:not(.hidden){display:block!important}
+</style>
+</head>
+<body>
 
-import { initializeApp, cert, getApps } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore, FieldValue } from "firebase-admin/firestore";
+<header>
+ <div class="brand"><b>⌁</b> Geometry Dash community list</div>
+ <h1>The <span>Mouse</span> List</h1>
+ <p class="intro">Submit Geometry Dash levels you've beaten or created. Add your video proof and share your level ID.</p>
+</header>
 
-let app;
+<main>
+ <div class="topbar">
+  <div class="status" id="accountStatus">You are browsing as a guest.</div>
+  <div class="account-actions" id="guestActions">
+   <button id="showLogin">Log in</button>
+   <button class="primary" id="showSignup">Create account</button>
+  </div>
+  <div class="account-actions hidden" id="userActions">
+   <span class="profilepill" id="welcome"></span>
+   <button id="logout">Log out</button>
+  </div>
+ </div>
 
-function getFirebase() {
-  if (!app) {
-    const serviceAccount = JSON.parse(
-      process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-    );
+ <section class="panel authbox hidden" id="authPanel">
+  <h2 id="authTitle">Create your account</h2>
+  <p class="sub" id="authSub">Make an account to submit levels.</p>
+  <form id="authForm" class="grid">
+   <div class="field">
+    <label for="authUsername">Username</label>
+    <input id="authUsername" minlength="3" maxlength="24" autocomplete="username" required placeholder="Choose a username">
+   </div>
+   <div class="field">
+    <label for="authPassword">Password</label>
+    <input id="authPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+   </div>
+   <div class="field hidden" id="confirmField">
+    <label for="authConfirm">Confirm password</label>
+    <input id="authConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Type your password again">
+   </div>
+   <div class="field hidden" id="signupCountryField">
+    <label for="signupCountry">Country <span class="hint">(optional — change it later in Settings)</span></label>
+    <select id="signupCountry"><option value="">Prefer not to say</option></select>
+   </div>
+   <div class="full">
+    <button class="primary" type="submit" id="authSubmit">Create account</button>
+    <button type="button" id="cancelAuth">Cancel</button>
+   </div>
+  </form>
+  <div id="authMessage" aria-live="polite"></div>
+ </section>
 
-    app = getApps().length
-      ? getApps()[0]
-      : initializeApp({ credential: cert(serviceAccount) });
-  }
+ <div class="notice">
+  <b>Public database:</b> Accounts and submissions are stored in the shared Firebase database.
+  Create an account with a username and password. No email address is required.
+  Submissions appear publicly only after moderator approval.
+ </div>
 
-  return {
-    auth: getAuth(app),
-    db: getFirestore(app)
-  };
+ <div class="tabs main-tabs" id="mainTabs">
+  <button class="tab active" data-view="submitView" type="button">➕ Submit</button>
+  <button class="tab" data-view="levelsView" type="button">📋 The List</button>
+  <button class="tab" data-view="leaderboardView" type="button">🏆 Leaderboard</button>
+  <button class="tab" data-view="countryView" type="button">🌍 Country leaderboard</button>
+  <button class="tab" data-view="rulesView" type="button">📜 Rules</button>
+  <button class="tab" data-view="settingsView" type="button">⚙️ Settings</button>
+  <button class="tab" data-view="adminView" type="button">🔐 Admin panel</button>
+  <button class="tab hidden" id="userSubmissionsTab" data-view="userSubmissionsView" type="button">🛡️ User submissions</button>
+ </div>
+
+ <section class="view" id="submitView">
+  <div class="tabs">
+   <button class="tab active" id="beatTab" type="button">🏆 Submit a beaten level</button>
+   <button class="tab" id="createTab" type="button">🧱 Submit a created level</button>
+  </div>
+  <section class="panel">
+   <form id="submissionForm">
+    <h2 id="formTitle">Submit a beaten level</h2>
+    <p class="sub" id="formSub">Any Geometry Dash level is allowed. Enter its level ID and proof links.</p>
+    <div class="grid">
+     <div class="field">
+      <label for="levelName">Level name *</label>
+      <input id="levelName" maxlength="100" required placeholder="Level name">
+     </div>
+     <div class="field">
+      <label for="levelId">Level ID *</label>
+      <input id="levelId" inputmode="numeric" pattern="[0-9]+" maxlength="20" required placeholder="e.g. 12345678">
+     </div>
+     <div class="field" id="hostField">
+      <label for="levelHost">Where is the level uploaded? *</label>
+      <select id="levelHost">
+       <option value="Official Geometry Dash servers">Official Geometry Dash servers</option>
+       <option value="GDPS">GDPS</option>
+      </select>
+     </div>
+     <div class="field hidden" id="categoryField">
+      <label for="category">Level category</label>
+      <select id="category">
+       <option>Rated level</option>
+       <option>My own level</option>
+       <option>Other level</option>
+      </select>
+     </div>
+     <div class="field hidden" id="gdpsNameField">
+      <label for="gdpsName">GDPS name *</label>
+      <input id="gdpsName" placeholder="Name of the GDPS">
+     </div>
+     <div class="field hidden" id="gdpsLinkField">
+      <label for="gdpsLink">GDPS link *</label>
+      <input id="gdpsLink" type="url" placeholder="https://...">
+     </div>
+     <div class="field full">
+      <label for="mainVideo">Main video URL *</label>
+      <input id="mainVideo" type="url" required placeholder="YouTube, Twitch, or another video platform">
+      <span class="hint">A working, reviewer-accessible link is required.</span>
+     </div>
+     <div class="field full">
+      <label for="rawVideo">Raw footage URL (optional)</label>
+      <input id="rawVideo" type="url" placeholder="Optional link: YouTube, Twitch, or another platform">
+     </div>
+    </div>
+    <fieldset>
+     <legend>Noclip information</legend>
+     <div class="grid">
+      <div class="field">
+       <label for="accuracy">Noclip Accuracy (%)</label>
+       <input id="accuracy" type="number" min="0" max="100" step="any" placeholder="e.g. 100">
+       <span class="hint">100% is allowed.</span>
+      </div>
+      <div class="field">
+       <label for="deaths">Noclip Deaths</label>
+       <input id="deaths" type="number" min="0" step="1" placeholder="e.g. 0">
+       <span class="hint">0 deaths is allowed.</span>
+      </div>
+     </div>
+    </fieldset>
+    <label class="check">
+     <input id="proofConfirm" type="checkbox" required>
+     I confirm the main video is accessible and shows the submitted gameplay.
+    </label>
+    <button class="primary submit" type="submit">Submit for review →</button>
+    <div id="submitMessage" aria-live="polite"></div>
+   </form>
+  </section>
+ </section>
+
+ <section class="view hidden" id="levelsView">
+  <div class="sectionhead">
+   <h2>The Mouse List</h2>
+   <span class="status" id="submissionCount">0 submissions</span>
+  </div>
+  <p class="sub">All submitted levels appear here, newest first.</p>
+  <section class="list" id="entries">
+   <div class="empty">No submissions yet. Log in and submit the first one!</div>
+  </section>
+ </section>
+
+ <section class="view hidden" id="leaderboardView">
+  <h2>Community statistics</h2>
+  <p class="sub">Calculated from accounts and submissions saved in this browser.</p>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="sectionhead">
+   <h2>Player leaderboard</h2>
+   <span class="status">Ranked by submitted levels</span>
+  </div>
+  <div class="table-wrap">
+   <table class="leader-table">
+    <thead>
+     <tr><th>#</th><th>Player</th><th>Submissions</th><th>Beaten</th><th>Created</th></tr>
+    </thead>
+    <tbody id="playerRanks"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <section class="view hidden" id="countryView">
+  <h2>Country leaderboard</h2>
+  <p class="sub">Ranked by submitted levels from accounts that selected a country. Country is optional.</p>
+  <div class="table-wrap">
+   <table class="leader-table">
+    <thead>
+     <tr><th>#</th><th>Country</th><th>Players</th><th>Submissions</th></tr>
+    </thead>
+    <tbody id="countryRanks"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <section class="view hidden" id="rulesView">
+  <h2>Website rules</h2>
+  <p class="sub">Read these rules before submitting to The Mouse List.</p>
+  <div class="rules">
+   <div class="rule"><b>1. Be respectful</b><p>Respect other players. Harassment, insults, threats, discrimination, and deliberate disruption are not allowed.</p></div>
+   <div class="rule"><b>2. Accurate information</b><p>Use the correct level name, level ID, category, and GDPS details when relevant. Do not impersonate another player.</p></div>
+   <div class="rule"><b>3. Any beaten level</b><p>Beaten-level submissions can be for any Geometry Dash level, including rated levels or your own levels.</p></div>
+   <div class="rule"><b>4. Created levels</b><p>Upload created levels to official Geometry Dash servers or a GDPS. Include the level ID. GDPS submissions also need the GDPS name and link.</p></div>
+   <div class="rule"><b>5. Main video</b><p>A working, reviewer-accessible main video is required and must show the submitted gameplay or level.</p></div>
+   <div class="rule"><b>6. Raw footage</b><p>Raw footage is optional. You may provide a link, but it is not required.</p></div>
+   <div class="rule"><b>7. Handcam</b><p>A mouse handcam must be visible in the main video, the raw footage, or both.</p></div>
+   <div class="rule"><b>8. Noclip information</b><p>Noclip Accuracy of 100% is accepted; anything below 100% is rejected. Noclip Deaths of 0 is accepted; anything higher than 0 is rejected.</p></div>
+   <div class="rule"><b>9. Honest proof</b><p>Do not fake, edit, or misrepresent proof. Submissions may be rejected if proof cannot be checked.</p></div>
+   <div class="rule"><b>10. Account and country</b><p>Use an account you control. Country selection is optional and can be changed later in Settings.</p></div>
+   <div class="rule"><b>11. Moderation</b><p>Submissions that break the rules may be removed.</p></div>
+  </div>
+ </section>
+
+ <section class="view hidden" id="settingsView">
+  <h2>Settings</h2>
+  <p class="sub">Change the optional country saved on your account.</p>
+  <div class="panel settings-panel">
+   <div class="field">
+    <label for="settingsCountry">Your country</label>
+    <select id="settingsCountry"><option value="">Prefer not to say</option></select>
+   </div>
+   <button class="primary" id="saveCountry" type="button" style="margin-top:14px">Save country</button>
+   <div id="settingsMessage" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="view hidden" id="adminView">
+  <h2>Admin panel</h2>
+  <p class="sub">Enter the moderator password to open the private submissions queue.</p>
+  <div class="panel settings-panel" id="adminLoginPanel" style="display:block">
+   <form id="adminLoginForm" class="grid">
+    <div class="field">
+     <label for="adminPassword">Moderator password</label>
+     <input id="adminPassword" type="password" autocomplete="off" required>
+    </div>
+    <div class="full">
+     <button class="primary" type="submit">Unlock admin panel</button>
+    </div>
+   </form>
+   <div id="adminLoginMessage" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="view hidden" id="userSubmissionsView">
+  <div class="sectionhead">
+   <h2>User submissions</h2>
+   <button type="button" class="small" id="adminLock">Lock admin panel</button>
+  </div>
+  <p class="sub">Private moderator queue. Choose Accepted or Rejected for each submission.</p>
+  <section class="list" id="adminEntries">
+   <div class="empty">No user submissions yet.</div>
+  </section>
+ </section>
+</main>
+
+<footer>THE MOUSE LIST · Geometry Dash community project</footer>
+
+<script>
+(function(){
+ const tabBar=document.getElementById('mainTabs');
+ if(!tabBar)return;
+
+ function openTab(viewId){
+  const view=document.getElementById(viewId);
+  if(!view||!view.classList.contains('view'))return;
+  document.querySelectorAll('main > .view').forEach(section=>{
+   section.classList.toggle('hidden',section.id!==viewId);
+  });
+  tabBar.querySelectorAll('button[data-view]').forEach(button=>{
+   button.classList.toggle('active',button.dataset.view===viewId);
+  });
+ }
+
+ tabBar.addEventListener('click',function(event){
+  const button=event.target.closest('button[data-view]');
+  if(!button||!tabBar.contains(button))return;
+  event.preventDefault();
+  openTab(button.dataset.view);
+ });
+})();
+</script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyCx-tGXTOgKj-DaR2Bp-fHQeqoh0wCrsMc",
+ authDomain: "the-mouse-list.firebaseapp.com",
+ projectId: "the-mouse-list",
+ storageBucket: "the-mouse-list.firebasestorage.app",
+ messagingSenderId: "673948631818",
+ appId: "1:673948631818:web:cc68f059ed52ab4bdf30f3",
+ measurementId: "G-X4NX4HC0N2"
+};
+
+const ADMIN_API_URL = "/.netlify/functions/adminApi";
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const usernameEmail=username=>username.trim().toLowerCase()+'@accounts.the-mouse-list.invalid';
+
+let mode='beat',currentUser=null,currentProfileData=null,authMode='signup',adminUnlocked=false,adminPasswordMemory='';
+
+const COUNTRIES=['Argentina','Australia','Austria','Belgium','Brazil','Bulgaria','Canada','Chile','China','Colombia','Croatia','Cyprus','Czechia','Denmark','Egypt','Estonia','Finland','France','Germany','Greece','Hungary','Iceland','India','Indonesia','Ireland','Israel','Italy','Japan','Latvia','Lithuania','Luxembourg','Malaysia','Mexico','Moldova','Netherlands','New Zealand','Norway','Pakistan','Philippines','Poland','Portugal','Romania','Serbia','Singapore','Slovakia','Slovenia','South Africa','South Korea','Spain','Sweden','Switzerland','Thailand','Turkey','Ukraine','United Arab Emirates','United Kingdom','United States','Vietnam'];
+
+function fillCountrySelects(){
+ ['signupCountry','settingsCountry'].forEach(id=>{
+  const el=$(id);
+  if(el)el.innerHTML='<option value="">Prefer not to say</option>'+COUNTRIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+ });
 }
 
-export const handler = async (event) => {
-  const headers = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-admin-password",
-    "Access-Control-Allow-Methods": "POST, OPTIONS"
-  };
+function safe(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-  const reply = (statusCode, data) => ({
-    statusCode,
-    headers,
-    body: JSON.stringify(data)
+function setMessage(el,msg,type){
+ el.innerHTML=msg?`<div class="message ${type}">${msg}</div>`:'';
+}
+
+async function loadProfile(){
+ if(!currentUser){currentProfileData=null;return;}
+ const snap=await db.collection('profiles').doc(currentUser.uid).get();
+ if(!snap.exists)throw new Error('Your profile was not found. Contact the site owner.');
+ currentProfileData=snap.data();
+}
+
+async function showView(id){
+ const target=$(id);
+ if(!target||!target.classList.contains('view'))return;
+ if(id==='userSubmissionsView'&&!adminUnlocked){
+  await showView('adminView');
+  return;
+ }
+ document.querySelectorAll('main .view').forEach(v=>v.classList.toggle('hidden',v.id!==id));
+ document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ if(id==='leaderboardView'||id==='countryView')await renderStatsAndRanks();
+ if(id==='settingsView')$('settingsCountry').value=currentProfileData?.country||'';
+ if(id==='adminView'&&!adminUnlocked)$('adminPassword').focus();
+ if(id==='userSubmissionsView')await renderAdminEntries();
+}
+
+function refreshAccount(){
+ const logged=!!currentUser;
+ $('guestActions').classList.toggle('hidden',logged);
+ $('userActions').classList.toggle('hidden',!logged);
+ $('accountStatus').textContent=logged?'Signed in':'You are browsing as a guest.';
+ $('welcome').textContent=logged?'👤 '+(currentProfileData?.username||'Member'):'';
+ renderEntries();
+}
+
+function showAuth(which){
+ authMode=which;
+ $('authPanel').classList.remove('hidden');
+ $('authTitle').textContent=which==='signup'?'Create your account':'Log in';
+ $('authSub').textContent=which==='signup'?'Create an account with a username and password.':'Log in with your username and password.';
+ $('confirmField').classList.toggle('hidden',which!=='signup');
+ $('signupCountryField').classList.toggle('hidden',which!=='signup');
+ $('authConfirm').required=which==='signup';
+ $('authUsername').required=true;
+ $('authUsername').placeholder=which==='signup'?'Choose a username':'Your username';
+ $('authPassword').autocomplete=which==='signup'?'new-password':'current-password';
+ $('authSubmit').textContent=which==='signup'?'Create account':'Log in';
+ $('authMessage').innerHTML='';
+ $('authForm').reset();
+ $('authUsername').focus();
+}
+
+$('showSignup').onclick=()=>showAuth('signup');
+$('showLogin').onclick=()=>showAuth('login');
+$('cancelAuth').onclick=()=>$('authPanel').classList.add('hidden');
+
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const username=$('authUsername').value.trim();
+ const password=$('authPassword').value;
+
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
+  setMessage($('authMessage'),'Use 3–24 letters, numbers, or underscores for your username.','err');
+  return;
+ }
+
+ try{
+  if(authMode==='signup'){
+   if(password!==$('authConfirm').value){
+    setMessage($('authMessage'),'The passwords do not match.','err');
+    return;
+   }
+   const cred=await auth.createUserWithEmailAndPassword(usernameEmail(username),password);
+   await db.collection('profiles').doc(cred.user.uid).set({
+    username,
+    country:$('signupCountry').value,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  }else{
+   await auth.signInWithEmailAndPassword(usernameEmail(username),password);
+  }
+
+  currentUser=auth.currentUser;
+  if(currentUser)await loadProfile();
+  $('authPanel').classList.add('hidden');
+  refreshAccount();
+ }catch(err){
+  setMessage($('authMessage'),safe(err.message||'Account action failed.'),'err');
+ }
+});
+
+$('logout').onclick=async()=>{
+ await auth.signOut();
+ currentUser=null;
+ currentProfileData=null;
+ adminUnlocked=false;
+ adminPasswordMemory='';
+ $('userSubmissionsTab').classList.add('hidden');
+ refreshAccount();
+};
+
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ try{
+  if(user)await loadProfile();
+  else currentProfileData=null;
+  refreshAccount();
+ }catch(e){
+  console.error(e);
+  setMessage($('authMessage'),safe(e.message),'err');
+ }
+});
+
+$('saveCountry').onclick=async()=>{
+ if(!currentUser){
+  setMessage($('settingsMessage'),'Log in to change your country.','err');
+  return;
+ }
+ try{
+  await db.collection('profiles').doc(currentUser.uid).update({country:$('settingsCountry').value});
+  await loadProfile();
+  setMessage($('settingsMessage'),'Country setting saved.','ok');
+  await renderStatsAndRanks();
+ }catch(err){
+  setMessage($('settingsMessage'),safe(err.message),'err');
+ }
+};
+
+function setMode(next){
+ mode=next;
+ const creating=mode==='create';
+ $('beatTab').classList.toggle('active',!creating);
+ $('createTab').classList.toggle('active',creating);
+ $('formTitle').textContent=creating?'Submit a created level':'Submit a beaten level';
+ $('formSub').textContent=creating?'Upload your level to the official servers or a GDPS and provide its ID.':'Any Geometry Dash level is allowed. Enter its level ID and proof links.';
+ $('hostField').classList.toggle('hidden',!creating);
+ $('categoryField').classList.toggle('hidden',creating);
+ updateGDPS();
+ $('submitMessage').innerHTML='';
+}
+
+function updateGDPS(){
+ const gdps=mode==='create'&&$('levelHost').value==='GDPS';
+ $('gdpsNameField').classList.toggle('hidden',!gdps);
+ $('gdpsLinkField').classList.toggle('hidden',!gdps);
+ $('gdpsName').required=gdps;
+ $('gdpsLink').required=gdps;
+}
+
+$('beatTab').onclick=()=>setMode('beat');
+$('createTab').onclick=()=>setMode('create');
+$('levelHost').onchange=updateGDPS;
+
+$('submissionForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!currentUser){
+  setMessage($('submitMessage'),'Please create an account or log in before submitting.','err');
+  $('authPanel').classList.remove('hidden');
+  return;
+ }
+ if(!$('submissionForm').reportValidity())return;
+
+ const accuracy=$('accuracy').value;
+ const deaths=$('deaths').value;
+
+ if(accuracy!==''&&Number(accuracy)!==100){
+  setMessage($('submitMessage'),'Noclip Accuracy must be exactly 100%. Values below 100% are rejected.','err');
+  return;
+ }
+ if(deaths!==''&&Number(deaths)!==0){
+  setMessage($('submitMessage'),'Noclip Deaths must be exactly 0. Values higher than 0 are rejected.','err');
+  return;
+ }
+
+ try{
+  await db.collection('submissions').add({
+   user_id:currentUser.uid,
+   username:currentProfileData.username,
+   mode,
+   name:$('levelName').value.trim(),
+   level_id:$('levelId').value.trim(),
+   video:$('mainVideo').value.trim(),
+   raw_video:$('rawVideo').value.trim(),
+   accuracy:accuracy===''?null:Number(accuracy),
+   deaths:deaths===''?null:Number(deaths),
+   host:mode==='create'?$('levelHost').value:null,
+   category:mode==='beat'?$('category').value:null,
+   gdps_name:$('gdpsName').value.trim(),
+   gdps_link:$('gdpsLink').value.trim(),
+   status:'pending',
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
 
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 204, headers, body: "" };
+  setMessage($('submitMessage'),'Submission sent! It will appear publicly after moderator approval.','ok');
+  $('submissionForm').reset();
+  setMode(mode);
+ }catch(err){
+  setMessage($('submitMessage'),safe(err.message),'err');
+ }
+});
+
+async function renderEntries(){
+ try{
+  const snap=await db.collection('submissions').where('status','==','accepted').orderBy('createdAt','desc').get();
+  const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('submissionCount').textContent=all.length+' accepted submission'+(all.length===1?'':'s');
+
+  if(!all.length){
+   $('entries').innerHTML='<div class="empty">No accepted submissions yet. Log in and submit the first one!</div>';
+   return;
   }
 
-  if (event.httpMethod !== "POST") {
-    return reply(405, { error: "Method not allowed." });
+  $('entries').innerHTML=all.map(x=>`
+   <article class="entry">
+    <h3>${safe(x.name)}</h3>
+    <p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'}</p>
+    <p>Level ID: <b>${safe(x.level_id)}</b> · Account: ${safe(x.username)}</p>
+    <p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdps_name?'· GDPS: '+safe(x.gdps_name):''}</p>
+    <p>Noclip Accuracy: ${x.accuracy==null?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths==null?'Not provided':safe(x.deaths)}</p>
+    <p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?' · <a href="'+safe(x.raw_video)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p>
+    <p>Status: <b>Accepted</b></p>
+   </article>`).join('');
+ }catch(err){
+  $('entries').innerHTML='<div class="empty">Could not load the public list. Check your Firebase setup and Firestore index.</div>';
+  console.error(err);
+ }
+}
+
+async function renderStatsAndRanks(){
+ try{
+  const [profileSnap,subSnap]=await Promise.all([
+   db.collection('profiles').get(),
+   db.collection('submissions').where('status','==','accepted').get()
+  ]);
+
+  const ps=profileSnap.docs.map(d=>d.data());
+  const ss=subSnap.docs.map(d=>d.data());
+  const players={};
+
+  ps.forEach(u=>players[u.username.toLowerCase()]={username:u.username,country:u.country||'',total:0,beat:0,create:0});
+
+  ss.forEach(x=>{
+   const k=x.username.toLowerCase();
+   if(!players[k])players[k]={username:x.username,country:'',total:0,beat:0,create:0};
+   players[k].total++;
+   players[k][x.mode==='create'?'create':'beat']++;
+  });
+
+  const ranked=Object.values(players).sort((a,b)=>b.total-a.total||a.username.localeCompare(b.username));
+
+  $('statsGrid').innerHTML=[
+   ['Accounts',ps.length],
+   ['Total submissions',ss.length],
+   ['Beaten levels',ss.filter(x=>x.mode==='beat').length],
+   ['Created levels',ss.filter(x=>x.mode==='create').length]
+  ].map(([label,n])=>`<div class="stat-card"><strong>${n}</strong><span>${label}</span></div>`).join('');
+
+  $('playerRanks').innerHTML=ranked.length
+   ?ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${safe(p.username)}</td><td>${p.total}</td><td>${p.beat}</td><td>${p.create}</td></tr>`).join('')
+   :'<tr><td colspan="5">No players yet.</td></tr>';
+
+  const countries={};
+
+  ps.forEach(u=>{
+   if(u.country){
+    countries[u.country]??={country:u.country,players:0,submissions:0};
+    countries[u.country].players++;
+   }
+  });
+
+  ss.forEach(x=>{
+   const c=ps.find(u=>u.username.toLowerCase()===x.username.toLowerCase())?.country;
+   if(c){
+    countries[c]??={country:c,players:0,submissions:0};
+    countries[c].submissions++;
+   }
+  });
+
+  const rows=Object.values(countries).sort((a,b)=>b.submissions-a.submissions||b.players-a.players||a.country.localeCompare(b.country));
+
+  $('countryRanks').innerHTML=rows.length
+   ?rows.map((c,i)=>`<tr><td>${i+1}</td><td>${safe(c.country)}</td><td>${c.players}</td><td>${c.submissions}</td></tr>`).join('')
+   :'<tr><td colspan="4">No country selections yet.</td></tr>';
+ }catch(e){
+  console.error('Could not render rankings:',e);
+ }
+}
+
+async function adminRequest(action,extra={}){
+ const token=await auth.currentUser?.getIdToken();
+ const res=await fetch(ADMIN_API_URL,{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':'Bearer '+(token||''),
+   'x-admin-password':adminPasswordMemory
+  },
+  body:JSON.stringify({action,...extra})
+ });
+ const body=await res.json();
+ if(!res.ok)throw new Error(body.error||'Moderator request failed');
+ return body;
+}
+
+$('adminLoginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ if(!auth.currentUser){
+  setMessage($('adminLoginMessage'),'Log in to your account first.','err');
+  return;
+ }
+
+ adminPasswordMemory=$('adminPassword').value;
+
+ try{
+  await adminRequest('verify');
+  adminUnlocked=true;
+  $('adminLoginMessage').innerHTML='';
+  $('adminPassword').value='';
+  $('userSubmissionsTab').classList.remove('hidden');
+  showView('userSubmissionsView');
+ }catch(err){
+  adminPasswordMemory='';
+  adminUnlocked=false;
+  setMessage($('adminLoginMessage'),safe(err.message),'err');
+ }
+});
+
+async function renderAdminEntries(){
+ if(!adminUnlocked)return;
+
+ try{
+  const {submissions}=await adminRequest('list');
+  $('userSubmissionsTab').classList.remove('hidden');
+
+  if(!submissions.length){
+   $('adminEntries').innerHTML='<div class="empty">No user submissions yet.</div>';
+   return;
   }
 
-  try {
-    if (
-      !process.env.ADMIN_PASSWORD ||
-      !process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-    ) {
-      return reply(500, {
-        error: "Netlify environment variables are missing."
-      });
-    }
+  $('adminEntries').innerHTML=submissions.map(x=>`
+   <article class="entry">
+    <h3>${safe(x.name)}</h3>
+    <p>${x.mode==='beat'?'🏆 Beaten level':'🧱 Created level'} · Submitted by ${safe(x.username)}</p>
+    <p>Level ID: <b>${safe(x.level_id)}</b></p>
+    <p>${safe(x.mode==='create'?x.host:x.category)} ${x.gdps_name?'· GDPS: '+safe(x.gdps_name):''}</p>
+    <p>Noclip Accuracy: ${x.accuracy==null?'Not provided':safe(x.accuracy)+'%'} · Noclip Death: ${x.deaths==null?'Not provided':safe(x.deaths)}</p>
+    <p><a href="${safe(x.video)}" target="_blank" rel="noopener">Main video</a>${x.raw_video?' · <a href="'+safe(x.raw_video)+'" target="_blank" rel="noopener">Raw footage</a>':' · No raw footage provided'}</p>
+    <p>Status: <b>${safe(x.status||'pending').toUpperCase()}</b></p>
+    <div class="tabs">
+     <button type="button" class="small" data-review="accepted" data-id="${safe(x.id)}">Accepted</button>
+     <button type="button" class="small" data-review="rejected" data-id="${safe(x.id)}">Rejected</button>
+    </div>
+   </article>`).join('');
+ }catch(err){
+  $('adminEntries').innerHTML=`<div class="empty">${safe(err.message)}</div>`;
+ }
+}
 
-    const { auth, db } = getFirebase();
+$('adminEntries').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-review]');
+ if(!btn||!adminUnlocked)return;
 
-    const authHeader =
-      event.headers.authorization ||
-      event.headers.Authorization ||
-      "";
+ try{
+  await adminRequest('review',{id:btn.dataset.id,status:btn.dataset.review});
+  await renderAdminEntries();
+  await renderEntries();
+  await renderStatsAndRanks();
+ }catch(err){
+  alert(err.message);
+ }
+});
 
-    const match = authHeader.match(/^Bearer (.+)$/);
-
-    if (!match) {
-      return reply(401, { error: "Please log in first." });
-    }
-
-    const decoded = await auth.verifyIdToken(match[1]);
-
-    const profileRef = db.collection("profiles").doc(decoded.uid);
-    const profile = await profileRef.get();
-
-    if (
-      !profile.exists ||
-      String(profile.data().username || "").toLowerCase() !== "natipas"
-    ) {
-      return reply(403, {
-        error: "Only the natipas owner account can use this panel."
-      });
-    }
-
-    const suppliedPassword =
-      event.headers["x-admin-password"] ||
-      event.headers["X-Admin-Password"];
-
-    if (suppliedPassword !== process.env.ADMIN_PASSWORD) {
-      return reply(403, { error: "Incorrect moderator password." });
-    }
-
-    const body = JSON.parse(event.body || "{}");
-    const { action, id, status, uid, banned } = body;
-
-    if (action === "verify") {
-      return reply(200, { ok: true });
-    }
-
-    if (action === "list") {
-      const snap = await db.collection("submissions")
-        .orderBy("createdAt", "desc")
-        .get();
-
-      return reply(200, {
-        submissions: snap.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }))
-      });
-    }
-
-    if (action === "review") {
-      if (
-        typeof id !== "string" ||
-        !["accepted", "rejected"].includes(status)
-      ) {
-        return reply(400, { error: "Invalid review request." });
-      }
-
-      const ref = db.collection("submissions").doc(id);
-      const doc = await ref.get();
-
-      if (!doc.exists) {
-        return reply(404, { error: "Submission not found." });
-      }
-
-      await ref.update({
-        status,
-        reviewedAt: FieldValue.serverTimestamp(),
-        reviewedBy: decoded.uid
-      });
-
-      return reply(200, { ok: true });
-    }
-
-    if (action === "listPlayers" || action === "players") {
-      const snap = await db.collection("profiles").get();
-
-      const players = snap.docs.map(doc => ({
-        uid: doc.id,
-        username: doc.data().username || "Unknown player",
-        country: doc.data().country || "",
-        banned: doc.data().banned === true
-      }));
-
-      players.sort((a, b) => a.username.localeCompare(b.username));
-
-      return reply(200, { players });
-    }
-
-    if (action === "setBan") {
-      if (typeof uid !== "string" || typeof banned !== "boolean") {
-        return reply(400, {
-          error: "Invalid player moderation request."
-        });
-      }
-
-      const ref = db.collection("profiles").doc(uid);
-      const player = await ref.get();
-
-      if (!player.exists) {
-        return reply(404, { error: "Player not found." });
-      }
-
-      if (
-        String(player.data().username || "").toLowerCase() === "natipas"
-      ) {
-        return reply(400, { error: "The owner cannot be banned." });
-      }
-
-      await ref.update({
-        banned,
-        banUpdatedAt: FieldValue.serverTimestamp()
-      });
-
-      return reply(200, { ok: true });
-    }
-
-    if (action === "deleteLevel" || action === "restoreLevel") {
-      if (typeof id !== "string") {
-        return reply(400, { error: "Invalid level ID." });
-      }
-
-      const ref = db.collection("submissions").doc(id);
-      const doc = await ref.get();
-
-      if (!doc.exists) {
-        return reply(404, { error: "Level not found." });
-      }
-
-      const deleting = action === "deleteLevel";
-      const expected = deleting ? "accepted" : "deleted";
-      const next = deleting ? "deleted" : "accepted";
-
-      if ((doc.data().status || "pending") !== expected) {
-        return reply(409, {
-          error: "Level status has changed. Refresh and try again."
-        });
-      }
-
-      await ref.update({
-        status: next,
-        moderatedAt: FieldValue.serverTimestamp(),
-        moderatedBy: decoded.uid
-      });
-
-      return reply(200, { ok: true });
-    }
-
-    return reply(400, { error: "Unknown admin action." });
-
-  } catch (error) {
-    console.error("Admin API error:", error);
-
-    return reply(500, {
-      error: "Admin request failed. Check your Netlify function logs."
-    });
-  }
+$('adminLock').onclick=()=>{
+ adminUnlocked=false;
+ adminPasswordMemory='';
+ $('userSubmissionsTab').classList.add('hidden');
+ $('adminPassword').value='';
+ $('adminLoginMessage').innerHTML='';
+ showView('adminView');
 };
+
+async function init(){
+ fillCountrySelects();
+ setMode('beat');
+ if(auth.currentUser){
+  currentUser=auth.currentUser;
+  try{await loadProfile();}catch(e){console.error(e);}
+ }
+ refreshAccount();
+ await renderStatsAndRanks();
+}
+
+init();
+</script>
+</body>
+</html>
